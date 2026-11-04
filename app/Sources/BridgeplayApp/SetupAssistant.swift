@@ -13,13 +13,16 @@ final class SetupAssistant {
         case mac, graphics, steam, finish, done
         var id: Int { rawValue }
 
-        var title: String {
-            switch self {
-            case .mac: String(localized: "Your Mac")
-            case .graphics: String(localized: "Graphics")
-            case .steam: String(localized: "Steam")
-            case .finish: String(localized: "Set Up")
-            case .done: String(localized: "Done")
+        // The four stages the wizard shows: Set Up and Done share the last one.
+        static let stageCount = 4
+        var stage: Int { min(rawValue, Self.stageCount - 1) + 1 }
+
+        static func stageTitle(_ stage: Int) -> String {
+            switch stage {
+            case 1: String(localized: "Setup Compatibility")
+            case 2: String(localized: "Install Engines")
+            case 3: String(localized: "Configure Steam")
+            default: String(localized: "Finalize & Play")
             }
         }
     }

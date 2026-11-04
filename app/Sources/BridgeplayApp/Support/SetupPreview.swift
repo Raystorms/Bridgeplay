@@ -17,7 +17,7 @@ struct SetupPreviewApp: App {
     private static let mainFirst = CommandLine.arguments.contains("--main")
     private let preview: SetupAssistant.Preview =
         CommandLine.arguments.contains("--fresh") ? .fresh : .thisMac
-    // --step 4 opens on Set Up; numbers match the wizard's "Step N of 5".
+    // --step 4 opens on Set Up and --step 5 on Done; the wizard shows both as step 4 of 4.
     private static let start: SetupAssistant.Step = {
         let arguments = CommandLine.arguments
         guard let index = arguments.firstIndex(of: "--step"), index + 1 < arguments.count,

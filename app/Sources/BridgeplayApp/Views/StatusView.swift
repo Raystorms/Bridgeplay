@@ -170,7 +170,7 @@ struct StatusView: View {
     @State private var highResolution = GameDefaults.isOn(.highResolution)
     @State private var gameDefaultsError: String?
 
-    private static let updateBlockPrompt =
+    static let updateBlockPrompt =
         String(localized: "Steam client updates may break Bridgeplay. If you don't want to wait for Bridgeplay to be updated to be compatible with future Steam versions at the cost of not getting updates to the Steam client, you can stop the Steam client from updating itself. You also miss Steam's security fixes.")
 
     var body: some View {

@@ -113,6 +113,22 @@
         }
       }
     },
+    "%@ complete" : {
+      "localizations" : {
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ completato"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "已完成 %@"
+          }
+        }
+      }
+    },
     "%@ could not be copied out of the prefix. The prefix has been left as it was and nothing has been lost. Check free space and permissions, then try again." : {
       "localizations" : {
         "it" : {
@@ -860,22 +876,6 @@
         }
       }
     },
-    "%lld of %lld" : {
-      "localizations" : {
-        "it" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "%1$lld di %2$lld"
-          }
-        },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "%lld / %lld"
-          }
-        }
-      }
-    },
     ", copy damaged" : {
       "localizations" : {
         "it" : {
@@ -1320,22 +1320,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "添加"
-          }
-        }
-      }
-    },
-    "Add Apple's game graphics" : {
-      "localizations" : {
-        "it" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Aggiungi la grafica per i giochi di Apple"
-          }
-        },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "添加 Apple 游戏图形组件"
           }
         }
       }
@@ -2319,6 +2303,22 @@
         }
       }
     },
+    "Bridgeplay Setup Assistant" : {
+      "localizations" : {
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Assistente di configurazione di Bridgeplay"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bridgeplay 设置助理"
+          }
+        }
+      }
+    },
     "Bridgeplay adds a library to Steam.app and re-signs Steam on this Mac. Valve doesn't support this, and it may go against Steam's terms. Repair Steam in Status undoes it." : {
       "localizations" : {
         "it" : {
@@ -2831,22 +2831,6 @@
         }
       }
     },
-    "Bridgeplay runs Windows games from your Steam library. First, a few quick checks." : {
-      "localizations" : {
-        "it" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Bridgeplay esegue i giochi Windows della tua libreria Steam. Prima, qualche rapido controllo."
-          }
-        },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Bridgeplay 可运行你 Steam 游戏库中的 Windows 游戏。首先，进行几项快速检查。"
-          }
-        }
-      }
-    },
     "Bridgeplay sets the game up and the game prepares its graphics, which can show a black screen for a few minutes. Later launches are quick." : {
       "localizations" : {
         "it" : {
@@ -3167,22 +3151,6 @@
         }
       }
     },
-    "Check your Mac" : {
-      "localizations" : {
-        "it" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Controlla il tuo Mac"
-          }
-        },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "检查你的 Mac"
-          }
-        }
-      }
-    },
     "Checking" : {
       "localizations" : {
         "it" : {
@@ -3227,6 +3195,22 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "正在检查更新…"
+          }
+        }
+      }
+    },
+    "Checking that this Mac can run Windows games from your Steam library." : {
+      "localizations" : {
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Verifica che questo Mac possa eseguire i giochi Windows della tua libreria di Steam."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "正在检查这台 Mac 能否运行你 Steam 库中的 Windows 游戏。"
           }
         }
       }
@@ -3439,6 +3423,22 @@
         }
       }
     },
+    "Compatible" : {
+      "localizations" : {
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Compatibile"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "兼容"
+          }
+        }
+      }
+    },
     "Component list unreadable." : {
       "localizations" : {
         "it" : {
@@ -3471,6 +3471,38 @@
         }
       }
     },
+    "Configure Steam" : {
+      "localizations" : {
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Configura Steam"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "配置 Steam"
+          }
+        }
+      }
+    },
+    "Configure Steam & Controls" : {
+      "localizations" : {
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Configura Steam e controller"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "配置 Steam 与控制器"
+          }
+        }
+      }
+    },
     "Configuring Steam" : {
       "localizations" : {
         "it" : {
@@ -3499,22 +3531,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "确认 Steam 更新"
-          }
-        }
-      }
-    },
-    "Continue" : {
-      "localizations" : {
-        "it" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Continua"
-          }
-        },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "继续"
           }
         }
       }
@@ -4034,6 +4050,22 @@
         }
       }
     },
+    "Default" : {
+      "localizations" : {
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Predefinito"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "默认"
+          }
+        }
+      }
+    },
     "Default Compatibility Tool" : {
       "localizations" : {
         "it" : {
@@ -4514,22 +4546,6 @@
         }
       }
     },
-    "Done." : {
-      "localizations" : {
-        "it" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Fatto."
-          }
-        },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "已完成。"
-          }
-        }
-      }
-    },
     "Done. Your controller keeps working after updates." : {
       "localizations" : {
         "it" : {
@@ -4574,22 +4590,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "下载缺失的 Valve 组件。"
-          }
-        }
-      }
-    },
-    "Download with Bridgeplay" : {
-      "localizations" : {
-        "it" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Scarica con Bridgeplay"
-          }
-        },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "通过 Bridgeplay 下载"
           }
         }
       }
@@ -4702,6 +4702,22 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "正在下载缺失的组件"
+          }
+        }
+      }
+    },
+    "Downloads in the last step and becomes Steam's default for Windows games." : {
+      "localizations" : {
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Viene scaricato nell'ultimo passaggio e diventa il predefinito di Steam per i giochi Windows."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "将在最后一步下载，并成为 Steam 运行 Windows 游戏的默认工具。"
           }
         }
       }
@@ -5006,6 +5022,22 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "下载 Valve 组件"
+          }
+        }
+      }
+    },
+    "Finalize & Play" : {
+      "localizations" : {
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Completa e gioca"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "完成并开玩"
           }
         }
       }
@@ -5794,6 +5826,38 @@
         }
       }
     },
+    "Install Engines" : {
+      "localizations" : {
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Installa i motori"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "安装引擎"
+          }
+        }
+      }
+    },
+    "Install Game Engines" : {
+      "localizations" : {
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Installa i motori di gioco"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "安装游戏引擎"
+          }
+        }
+      }
+    },
     "Install Steam" : {
       "localizations" : {
         "it" : {
@@ -5938,22 +6002,6 @@
         }
       }
     },
-    "Installed into Steam." : {
-      "localizations" : {
-        "it" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Installato in Steam."
-          }
-        },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "已安装到 Steam。"
-          }
-        }
-      }
-    },
     "Installed." : {
       "localizations" : {
         "it" : {
@@ -5966,6 +6014,22 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "已安装。"
+          }
+        }
+      }
+    },
+    "Installed. The last step makes it Steam's default for Windows games." : {
+      "localizations" : {
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Installato. L'ultimo passaggio lo rende il predefinito di Steam per i giochi Windows."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "已安装。最后一步会将其设为 Steam 运行 Windows 游戏的默认工具。"
           }
         }
       }
@@ -6270,6 +6334,22 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "启动日志"
+          }
+        }
+      }
+    },
+    "Launch Steam & Play" : {
+      "localizations" : {
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Apri Steam e gioca"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "打开 Steam 开玩"
           }
         }
       }
@@ -6846,6 +6926,22 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "从未使用"
+          }
+        }
+      }
+    },
+    "Next Step" : {
+      "localizations" : {
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Avanti"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "下一步"
           }
         }
       }
@@ -7938,6 +8034,22 @@
         }
       }
     },
+    "Ready" : {
+      "localizations" : {
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pronto"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "就绪"
+          }
+        }
+      }
+    },
     "Ready from %@." : {
       "localizations" : {
         "it" : {
@@ -7950,6 +8062,38 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "自 %@ 起已就绪。"
+          }
+        }
+      }
+    },
+    "Ready to Play Windows Games" : {
+      "localizations" : {
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pronto per i giochi Windows"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "可以玩 Windows 游戏了"
+          }
+        }
+      }
+    },
+    "Ready to launch Windows games inside your Mac's Steam." : {
+      "localizations" : {
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pronto ad avviare giochi Windows nello Steam del tuo Mac."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "可以在 Mac 版 Steam 中启动 Windows 游戏了。"
           }
         }
       }
@@ -8190,6 +8334,22 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "已重建“%@”的游戏容器。原容器保存在 %@。请先进入游戏确认存档正常，再删除备份以释放空间。"
+          }
+        }
+      }
+    },
+    "Recommended" : {
+      "localizations" : {
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Consigliato"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "推荐"
           }
         }
       }
@@ -9202,22 +9362,6 @@
         }
       }
     },
-    "Set up Bridgeplay" : {
-      "localizations" : {
-        "it" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Configura Bridgeplay"
-          }
-        },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "设置 Bridgeplay"
-          }
-        }
-      }
-    },
     "Set up compatibility tool" : {
       "localizations" : {
         "it" : {
@@ -9326,6 +9470,22 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "设置助理…"
+          }
+        }
+      }
+    },
+    "Setup Compatibility" : {
+      "localizations" : {
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Verifica compatibilità"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "兼容性检查"
           }
         }
       }
@@ -9522,22 +9682,6 @@
         }
       }
     },
-    "Sign in to Steam" : {
-      "localizations" : {
-        "it" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Accedi a Steam"
-          }
-        },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "登录 Steam"
-          }
-        }
-      }
-    },
     "Sign in with your account in Steam. Bridgeplay continues on its own once you're in." : {
       "localizations" : {
         "it" : {
@@ -9582,6 +9726,22 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "签名数据库"
+          }
+        }
+      }
+    },
+    "Signed in" : {
+      "localizations" : {
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Accesso eseguito"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "已登录"
           }
         }
       }
@@ -10373,22 +10533,6 @@
         }
       }
     },
-    "Steam's default for Windows games." : {
-      "localizations" : {
-        "it" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Il predefinito di Steam per i giochi Windows."
-          }
-        },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Steam 运行 Windows 游戏时的默认引擎。"
-          }
-        }
-      }
-    },
     "Steam's installed dylib does not match this account's build record. Finish or repair its installation with the Bridgeplay app that last installed it." : {
       "localizations" : {
         "it" : {
@@ -11173,6 +11317,22 @@
         }
       }
     },
+    "The graphics and Wine engines your Windows games run on." : {
+      "localizations" : {
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "I motori grafici e Wine su cui girano i tuoi giochi Windows."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "运行 Windows 游戏所需的图形与 Wine 引擎。"
+          }
+        }
+      }
+    },
     "The hook site" : {
       "localizations" : {
         "it" : {
@@ -11877,6 +12037,22 @@
         }
       }
     },
+    "Verified" : {
+      "localizations" : {
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Verificato"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "已验证"
+          }
+        }
+      }
+    },
     "Verify CrossOver" : {
       "localizations" : {
         "it" : {
@@ -12213,22 +12389,6 @@
         }
       }
     },
-    "WineCX Engine" : {
-      "localizations" : {
-        "it" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Motore WineCX"
-          }
-        },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "WineCX 引擎"
-          }
-        }
-      }
-    },
     "Winetricks" : {
       "shouldTranslate" : false
     },
@@ -12359,22 +12519,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "一切就绪"
-          }
-        }
-      }
-    },
-    "Your Mac" : {
-      "localizations" : {
-        "it" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Il tuo Mac"
-          }
-        },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "你的 Mac"
           }
         }
       }
