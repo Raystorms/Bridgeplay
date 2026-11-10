@@ -13,6 +13,12 @@ for (const form of Object.keys(FORMS)) {
   const toggles = ns => ns.filter(x => x.type === 'Toggle').map(x => x.props.label);
   const sections = ns => ns.filter(x => x.type === 'Section').map(x => x.props.label.split(' ')[0]);
   const last = () => (written.length ? written[written.length - 1].opts : '');
+  // A section's description, the grey line under its title, as Steam's own sections have
+  const detail = (ns, l) => {
+    const sec = ns.find(x => x.type === 'Section' && x.props.label === l);
+    const d = sec && walk(sec.props.children).find(x => x.type === 'div' && x.props.className === 'MSCXDetail');
+    return d && d.props.children;
+  };
 
   t.ok(P({ details: details('', { unAppID: 3420702832, vecPlatforms: ['osx'],
                                   strCompatToolName: '' }) }) !== null,
@@ -60,9 +66,7 @@ for (const form of Object.keys(FORMS)) {
 
   // The section names the factor, so a label promising a resolution to go and set in
   // the game is the wording this replaced.
-  const upscaler = nodes('CX_GRAPHICS_BACKEND=dxmt').find(x => x.type === 'Section' &&
-    x.props.label.indexOf('MetalFX') === 0);
-  t.ok(/Samples from the resolution the game is set to/.test(upscaler.props.label),
+  t.ok(detail(nodes('CX_GRAPHICS_BACKEND=dxmt'), 'MetalFX Upscaling') === 'Samples from the resolution the game is set to.',
        'the upscaler section says where it samples from');
   const factors = nodes('CX_GRAPHICS_BACKEND=dxmt').find(x => x.type === 'Dropdown' && x.props.rgOptions.some(o => o.data === '1.5'))
     .props.rgOptions.map(o => o.label);
@@ -86,8 +90,8 @@ for (const form of Object.keys(FORMS)) {
   const POL = 'Off:0,FPS:fps,Summary (FPS, frame time, CPU, GPU, memory, battery):summary,' +
               'Detailed (adds a frame-time graph):detailed,Apple Metal HUD:hud';
   t.ok(po('').props.rgOptions.map(x => x.label + ':' + x.data).join(',') === POL, 'the overlay levels name themselves');
-  t.ok(nodes('').some(x => x.type === 'Section' && x.props.label === 'Performance Overlay (In game, ⌥⌘P opens quick settings for these controls)'),
-       'the overlay has a section of its own');
+  t.ok(detail(nodes(''), 'Performance Overlay') === 'In game, ⌥⌘P opens quick settings for these controls.',
+       'the overlay has a section of its own, its description naming the shortcut');
   t.ok(po('').props.selectedOption === '0', 'the overlay is off by default');
   t.ok(po('BRIDGEPLAY_PERF_OVERLAY=summary').props.selectedOption === 'summary', 'a level reads from its argument');
   t.ok(po('NOTPROTON_PERF_OVERLAY=detailed').props.selectedOption === 'detailed', 'the pre-3.0 spelling reads too');
@@ -132,12 +136,12 @@ for (const form of Object.keys(FORMS)) {
   // Frame Rate Limit: a slider from 15 to the fastest display's rate and a switch that turns it
   // off and keeps its value, as on Steam Deck. Off, with the slider at the top, by default.
   const fl = o => limit(nodes(o));
-  t.ok(nodes('').some(x => x.type === 'Section' && typeof x.props.label === 'string' &&
-       x.props.label.startsWith('Frame Rate Limit (') && x.props.label.includes('refresh rate stays')),
+  t.ok(detail(nodes(''), 'Frame Rate Limit') === 'Paced to the display. Its refresh rate stays as it is.',
        'the limit says it does not change the refresh rate');
   let L = fl('');
   t.ok(L.value.type === 'Slider' && L.value.props.min === 15 && L.value.props.max === 60 &&
-       L.value.props.showValue === true && L.value.props.valueSuffix === ' FPS', "Steam's own slider, 15 to 60 FPS");
+       L.value.props.showValue === true && L.value.props.valueSuffix === ' FPS' &&
+       L.value.props.showBookendLabels === true, "Steam's own slider, 15 to 60 FPS, its ends named");
   t.ok(L.sw.type === 'Toggle' && L.sw.props.label === 'Enable frame limit' && L.sw.props.className === 'MSCXRow',
        'the switch is a row of its own');
   t.ok(L.off && L.dimmed && L.v === 60, 'no limit by default: switched off, the slider dimmed at the display rate');
@@ -212,8 +216,8 @@ for (const form of Object.keys(FORMS)) {
        'Automatic (Wine keeps pixels sharp with High Resolution off):0,Linear (smooth):linear,' +
        'Nearest (sharp pixels at any scale):nearest,' +
        'Integer (sharp at exact 2x or 3x, smooth otherwise):integer', 'the filters name themselves');
-  t.ok(nodes('').some(x => x.type === 'Section' && typeof x.props.label === 'string' &&
-       x.props.label.startsWith('Scaling Filter (When the game draws fewer pixels than the screen')),
+  t.ok(detail(nodes(''), 'Scaling Filter') ===
+       'When the game draws fewer pixels than the screen, as with High Resolution off.',
        'the filter says when it applies');
   t.ok(sf('').props.selectedOption === '0', 'automatic by default');
   t.ok(sf('BRIDGEPLAY_SCALING_FILTER=Nearest').props.selectedOption === 'nearest', 'nearest reads in any case');
@@ -290,10 +294,10 @@ for (const form of Object.keys(FORMS)) {
   delete globalThis.MSCXFx;
 
   // Frame generation: a mode for every backend, and the rest of its rows only once it is on.
-  const FGL = 'Frame Generation (Experimental. Adds input lag)';
+  const FGL = 'Frame Generation';
   const fgRows = o => {
     const sec = nodes(o).find(x => x.type === 'Section' && x.props.label === FGL);
-    return sec ? walk(sec.props.children) : [];
+    return sec ? walk(sec.props.children).filter(x => x.props.className !== 'MSCXDetail') : [];
   };
   const FGT = { ui: 'Protect UI (keeps static HUD and menus sharp)',
                 fb: 'Fast-motion fallback (skips frames that would smear)' };
@@ -302,7 +306,7 @@ for (const form of Object.keys(FORMS)) {
     t.ok(fgrow(b ? 'CX_GRAPHICS_BACKEND=' + b : '', 'Mode') !== undefined,
          `${b || 'automatic'} shows the frame generation mode`);
   }
-  t.ok(nodes('').some(x => x.type === 'Section' && x.props.label === FGL),
+  t.ok(detail(nodes(''), FGL) === 'Experimental. Adds input lag.',
        'the frame generation section warns about latency');
   const mode = fgrow('', 'Mode');
   t.ok(mode.type === 'Dropdown' && mode.props.className === undefined && mode.props.strClassName === 'MSCXDrop',

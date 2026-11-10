@@ -24,12 +24,26 @@ for (const form of Object.keys(FORMS)) {
       const dropdowns = nodes.filter(n => n.type === 'Dropdown');
       assert.equal(dropdowns[0].props.rgOptions[0].label, t('Automatic', '自动', 'Automatico'));
       assert.equal(dropdowns[1].props.rgOptions[0].label, t('Off', '关闭', 'Disattivato'));
-      assert(nodes.some(n => n.props.label === t('Performance Overlay (In game, ⌥⌘P opens quick settings for these controls)', '性能叠加层（游戏中按 ⌥⌘P 打开这些设置的快捷面板）', 'Overlay delle prestazioni (in gioco, ⌥⌘P apre le impostazioni rapide di questi controlli)')));
-      assert(nodes.some(n => n.props.label === t('Frame Rate Limit (Paced to the display. Its refresh rate stays as it is)',
-        '帧率限制（与显示器同步，不会更改其刷新率）', 'Limite di fotogrammi (sincronizzato con il display, la cui frequenza non cambia)')));
-      assert(nodes.some(n => n.props.label === t('Scaling Filter (When the game draws fewer pixels than the screen, as with High Resolution off)',
-        '缩放过滤（当游戏绘制的像素少于屏幕时生效，例如关闭高分辨率时）',
-        'Filtro di scala (quando il gioco disegna meno pixel dello schermo, come con Alta risoluzione disattivata)')));
+      // Each section: a short title, and what used to follow it in brackets as its description
+      const section = (title, description) => {
+        const sec = nodes.find(n => n.type === 'Section' && n.props.label === title);
+        assert(sec, `no section ${title}`);
+        assert(walk(sec.props.children).some(n => n.type === 'div' && n.props.className === 'MSCXDetail' &&
+          n.props.children === description), `${title}: no description ${description}`);
+      };
+      section(t('Performance Overlay', '性能叠加层', 'Overlay delle prestazioni'),
+        t('In game, ⌥⌘P opens quick settings for these controls.', '游戏中按 ⌥⌘P 打开这些设置的快捷面板。',
+          'In gioco, ⌥⌘P apre le impostazioni rapide di questi controlli.'));
+      section(t('Frame Rate Limit', '帧率限制', 'Limite di fotogrammi'),
+        t('Paced to the display. Its refresh rate stays as it is.', '与显示器同步，不会更改其刷新率。',
+          'Sincronizzato con il display, la cui frequenza non cambia.'));
+      section(t('Scaling Filter', '缩放过滤', 'Filtro di scala'),
+        t('When the game draws fewer pixels than the screen, as with High Resolution off.',
+          '当游戏绘制的像素少于屏幕时生效，例如关闭高分辨率时。',
+          'Quando il gioco disegna meno pixel dello schermo, come con Alta risoluzione disattivata.'));
+      section(t('MetalFX Upscaling', 'MetalFX 超分辨率', 'Upscaling MetalFX'),
+        t('Samples from the resolution the game is set to.', '以游戏设置的分辨率为采样来源。',
+          "Ingrandisce l'immagine dalla risoluzione impostata nel gioco."));
       assert.deepEqual(dropdowns[2].props.rgOptions.map(o => o.label), [
         t('Automatic (Wine keeps pixels sharp with High Resolution off)', '自动（关闭高分辨率时 Wine 保持像素锐利）',
           'Automatico (con Alta risoluzione disattivata Wine mantiene i pixel nitidi)'),

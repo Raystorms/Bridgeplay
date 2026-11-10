@@ -72,6 +72,8 @@ change the real Steam and engines on this Mac (see [docs/DEVELOPING.md](docs/DEV
 - **Upstream:** changes that belong upstream go to NotProton. Port an upstream PR only after
   it is merged there.
 - **Large changes:** open an issue first, and check closed issues and PRs for duplicate work.
+- **UI:** changes to the app, the Steam panel or the in-game overlay follow
+  [docs/UI-PRINCIPLES.md](docs/UI-PRINCIPLES.md) and get its design check.
 - **Localization:** user-facing app strings are localized (en, it, ru, zh-Hans); `make l10ncheck`.
 - **Versions:** bumps are separate `chore(release)` commits made with `scripts/bump-version.sh`.
 - **Commits:** Conventional Commits, e.g. `feat(setup): …`, `fix(migration): …`, `docs: …`.

@@ -96,29 +96,34 @@ struct GuideView: View {
                          note: String(localized: "Draws at your display's full Retina resolution instead of half. Sharper, heavier on the GPU."))
             }
 
-            SteamBlock(title: String(localized: "Performance Overlay (In game, ⌥⌘P opens quick settings for these controls)")) {
+            SteamBlock(title: String(localized: "Performance Overlay"),
+                       detail: String(localized: "In game, ⌥⌘P opens quick settings for these controls.")) {
                 SteamRow(.dropdown(nil, String(localized: "Off")),
                          note: String(localized: "Bridgeplay's overlay in the top-left corner while you play. FPS shows the frame rate alone, Summary adds frame time, CPU, GPU, memory and battery in one row, and Detailed a panel with a frame-time graph. Apple Metal HUD shows Apple's own overlay instead. Off by default. While a game runs, Option-Command-P opens Bridgeplay's quick settings on the right of the game: the overlay, the frame rate limit and the scaling filter change at once and are saved for that game. Use the arrow keys or click, and Esc to close."))
             }
 
-            SteamBlock(title: String(localized: "Frame Rate Limit (Paced to the display. Its refresh rate stays as it is)")) {
+            SteamBlock(title: String(localized: "Frame Rate Limit"),
+                       detail: String(localized: "Paced to the display. Its refresh rate stays as it is.")) {
                 SteamRow(.slider("60 FPS", 1, true),
                          note: String(localized: "A slider in whole frames per second, from 15 up to your display's refresh rate, as on Steam Deck. The game waits for the display so frames land evenly: smoother pacing and less battery drain. On a game's own display a higher value counts as its refresh rate, and the display's own rate is never changed."))
                 SteamRow(.toggle(String(localized: "Enable frame limit"), false),
                          note: String(localized: "Off by default, so there is no limit. Switch it on to apply the slider's value; switched off again, the slider keeps it."))
             }
 
-            SteamBlock(title: String(localized: "Scaling Filter (When the game draws fewer pixels than the screen, as with High Resolution off)")) {
+            SteamBlock(title: String(localized: "Scaling Filter"),
+                       detail: String(localized: "When the game draws fewer pixels than the screen, as with High Resolution off.")) {
                 SteamRow(.dropdown(nil, String(localized: "Automatic (Wine keeps pixels sharp with High Resolution off)")),
                          note: String(localized: "How the game's frames are scaled up to your screen. Automatic keeps what happens today: Wine doubles each pixel sharply with High Resolution off, and Mac games are smoothed. Linear smooths, Nearest keeps every pixel sharp, which suits pixel art, and Integer is sharp only at an exact 2x or 3x. MetalFX upscaling, when on, runs first."))
             }
 
-            SteamBlock(title: String(localized: "MetalFX Upscaling (Samples from the resolution the game is set to)")) {
+            SteamBlock(title: String(localized: "MetalFX Upscaling"),
+                       detail: String(localized: "Samples from the resolution the game is set to.")) {
                 SteamRow(.dropdown(nil, String(localized: "Off")),
                          note: String(localized: "Shown with Automatic or DXMT. Renders below your display's resolution and scales up with MetalFX: 1.5×, 1.72×, 2× or 3×. Off keeps the resolution set in the game."))
             }
 
-            SteamBlock(title: String(localized: "Frame Generation (Experimental. Adds input lag)")) {
+            SteamBlock(title: String(localized: "Frame Generation"),
+                       detail: String(localized: "Experimental. Adds input lag.")) {
                 SteamRow(.dropdown(String(localized: "Mode"), "2x"),
                          note: String(localized: "Adds generated frames between the game's own: 2x, 3x, or Adaptive, which fills up to your display's refresh rate. Smoother motion, a little more input lag. Works with any game, native Mac games included."))
                 SteamRow(.dropdown(String(localized: "Quality"), String(localized: "Balanced")),
@@ -392,13 +397,29 @@ private struct SteamPropertiesDrawing: View {
 // One block of the Bridgeplay tab at Steam's size, each control followed by what it does.
 private struct SteamBlock<Rows: View>: View {
     let title: String
+    // The grey line Steam shows under a section's title
+    var detail: String?
     @ViewBuilder let rows: Rows
+
+    init(title: String, detail: String? = nil, @ViewBuilder rows: () -> Rows) {
+        self.title = title
+        self.detail = detail
+        self.rows = rows()
+    }
 
     var body: some View {
         VStack(alignment: .leading, spacing: 10) {
-            Text(verbatim: title)
-                .font(Steam.font(16, .bold))
-                .foregroundStyle(.white)
+            VStack(alignment: .leading, spacing: 4) {
+                Text(verbatim: title)
+                    .font(Steam.font(16, .bold))
+                    .foregroundStyle(.white)
+                if let detail {
+                    Text(verbatim: detail)
+                        .font(Steam.font(13, .regular))
+                        .foregroundStyle(Steam.dim)
+                        .fixedSize(horizontal: false, vertical: true)
+                }
+            }
             VStack(alignment: .leading, spacing: 6) { rows }
         }
         .padding(20)

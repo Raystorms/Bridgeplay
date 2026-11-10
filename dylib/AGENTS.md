@@ -32,6 +32,8 @@ main `Steam Helper` (no `--type=` argument) it only installs the spawn hook.
     their own (`BRIDGEPLAY_LAUNCH_SERVICES=1` goes back to `open`). It exports
     `SDL_JOYSTICK_MFI=0` and the SDL mappings from `gamecontrollerdb*.txt`. Never set winebus
     `Hidraw=1` for an XInput pad ([docs/WINECX.md](../docs/WINECX.md#controllers)).
+- **Steam panel** (`feats/webpatch.c`): its layout and wording follow
+  [docs/UI-PRINCIPLES.md](../docs/UI-PRINCIPLES.md), as Game Defaults and the in-game sidebar do.
 - **Tests** live in `dylib/tests/`. Most run without Steam or Dobby, and several `#include`
   the `.c` file under test for that reason. Add a new check as a Makefile target and to
   `CI_CHECKS` in the Makefile.

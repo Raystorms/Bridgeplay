@@ -36,13 +36,20 @@ struct GameDefaultsView: View {
             }
             Section {
                 toggleRow(.highResolution)
-                overlayRow
                 toggleRow(.vsync)
-                frameLimitRow
-                toggleRow(.frameLimitOff)
-                choiceRow(.scalingFilter)
             } header: {
                 Text("Display")
+            }
+            // The same controls, in the same order, as the in-game quick settings and Steam
+            // Properties › Bridgeplay
+            Section {
+                overlayRow
+                frameLimitRow
+                choiceRow(.scalingFilter)
+            } header: {
+                Text("Performance")
+            } footer: {
+                Text("In game, ⌥⌘P opens quick settings for these controls.")
             }
             Section {
                 choiceRow(.frameGen)
@@ -133,11 +140,61 @@ struct GameDefaultsView: View {
         return [StatusAction(label: String(localized: "Reset to Bridgeplay's Default")) { save(setting, nil) }]
     }
 
+    // A row: the title and caption on the left, the control and the reset menu on the right. The
+    // reset menu's place is kept when it is hidden, so controls stay in one column and a switch
+    // does not move when it is first changed.
+    private func settingRow(_ title: String, _ caption: String, resets: [StatusAction],
+                            @ViewBuilder control: () -> some View) -> some View {
+        HStack(alignment: .center, spacing: 0) {
+            label(title, caption)
+            Spacer(minLength: 12)
+            control()
+            resetMenu(resets, for: title)
+        }
+        .padding(.vertical, 2)
+        .contextMenu { resetItems(resets) }
+    }
+
     private func toggleRow(_ setting: GameDefaults.Setting) -> some View {
-        StatusRow(title: Self.title(setting), value: caption(setting), menu: resetActions(setting),
-                  toggle: Binding(get: { isOn(setting) }, set: { on in
-                      if setting == .frameLimitOff { setLimitOff(!on) } else { save(setting, on ? "1" : "0") }
-                  }))
+        settingRow(Self.title(setting), caption(setting), resets: resetActions(setting)) {
+            Toggle(Self.title(setting), isOn: Binding(get: { isOn(setting) }, set: { on in
+                if setting == .frameLimitOff { setLimitOff(!on) } else { save(setting, on ? "1" : "0") }
+            }))
+            .toggleStyle(.switch)
+            .labelsHidden()
+        }
+    }
+
+    private static let resetSlot: CGFloat = 22
+
+    @ViewBuilder
+    private func resetMenu(_ actions: [StatusAction], for title: String) -> some View {
+        Group {
+            if actions.isEmpty {
+                Color.clear
+            } else {
+                Menu {
+                    resetItems(actions)
+                } label: {
+                    Image(systemName: "ellipsis.circle")
+                        .font(.system(size: 14))
+                        .foregroundStyle(.secondary)
+                }
+                .menuStyle(.button)
+                .buttonStyle(.borderless)
+                .menuIndicator(.hidden)
+                .help(String(localized: "Reset to Bridgeplay's Default"))
+                .accessibilityLabel("More actions, \(title)")
+            }
+        }
+        .frame(width: Self.resetSlot, height: Self.resetSlot)
+        .padding(.leading, 8)
+    }
+
+    private func resetItems(_ actions: [StatusAction]) -> some View {
+        ForEach(actions, id: \.label) { action in
+            Button(action.label, action: action.perform)
+        }
     }
 
     // Enable Frame Limit shows on when the limit applies, the opposite of FPS_LIMIT_OFF.
@@ -163,37 +220,45 @@ struct GameDefaultsView: View {
         GameDefaults.frameLimitIsOff(limit: resolved(.frameLimit).value, off: resolved(.frameLimitOff).value)
     }
 
+    // One row, as in the in-game quick settings: the value on the title's line, the slider with
+    // its two ends named under them, and Enable Frame Limit under it, which dims the slider
+    // when off. The slider ends where the switches' column does.
     private var frameLimitRow: some View {
         let shown = Int(limitDraft ?? Double(limitValue))
-        return VStack(alignment: .leading, spacing: 6) {
-            HStack(alignment: .center, spacing: 0) {
-                label(.frameLimit)
-                Spacer(minLength: 12)
+        let controlsEnd = Self.resetSlot + 8
+        return VStack(alignment: .leading, spacing: 0) {
+            settingRow(Self.title(.frameLimit), caption(.frameLimit), resets: resetActions(.frameLimit)) {
                 Text(verbatim: "\(shown) FPS")
                     .monospacedDigit()
                     .foregroundStyle(limitOff ? .tertiary : .secondary)
             }
-            // Whole numbers come from rounding, not step:, which draws a tick for every one of them
-            Slider(value: Binding(get: { limitDraft ?? Double(limitValue) }, set: { limitDraft = $0.rounded() }),
-                   in: Double(GameDefaults.minFrameLimit)...Double(maxFPS)) {
-                Text(Self.title(.frameLimit))
-            } minimumValueLabel: {
-                Text(verbatim: "\(GameDefaults.minFrameLimit)")
-            } maximumValueLabel: {
-                Text(verbatim: "\(maxFPS)")
-            } onEditingChanged: { editing in
-                guard !editing, let draft = limitDraft else { return }
-                limitDraft = nil
-                save(.frameLimit, String(Int(draft)))
+            VStack(spacing: 2) {
+                // Whole numbers come from rounding, not step:, which draws a tick for every one of them
+                Slider(value: Binding(get: { limitDraft ?? Double(limitValue) }, set: { limitDraft = $0.rounded() }),
+                       in: Double(GameDefaults.minFrameLimit)...Double(maxFPS)) {
+                    Text(Self.title(.frameLimit))
+                } onEditingChanged: { editing in
+                    guard !editing, let draft = limitDraft else { return }
+                    limitDraft = nil
+                    save(.frameLimit, String(Int(draft)))
+                }
+                .labelsHidden()
+                .disabled(limitOff)
+                HStack {
+                    Text(verbatim: "\(GameDefaults.minFrameLimit)")
+                    Spacer()
+                    Text(verbatim: "\(maxFPS)")
+                }
+                .font(.caption)
+                .monospacedDigit()
+                .foregroundStyle(.tertiary)
+                .accessibilityHidden(true)
             }
-            .labelsHidden()
-            .disabled(limitOff)
             .padding(.leading, StatusMetrics.textInset)
-        }
-        .contextMenu {
-            ForEach(resetActions(.frameLimit), id: \.label) { action in
-                Button(action.label, action: action.perform)
-            }
+            .padding(.trailing, controlsEnd)
+            .padding(.top, 8)
+            .padding(.bottom, 10)
+            toggleRow(.frameLimitOff)
         }
     }
 
@@ -238,9 +303,12 @@ struct GameDefaultsView: View {
     }
 
     private var overlayRow: some View {
-        HStack(alignment: .center, spacing: 0) {
-            label(Self.title(.perfOverlay), overlayCaption)
-            Spacer(minLength: 12)
+        let resets = resolved(.perfOverlay).source == .user || resolved(.metalHUD).source == .user
+            ? [StatusAction(label: String(localized: "Reset to Bridgeplay's Default")) {
+                save(.perfOverlay, nil)
+                save(.metalHUD, nil)
+            }] : []
+        return settingRow(Self.title(.perfOverlay), overlayCaption, resets: resets) {
             Picker(Self.title(.perfOverlay), selection: Binding(get: { overlayChoice }, set: saveOverlay)) {
                 ForEach(Self.options(.perfOverlay) + ["hud"], id: \.self) { option in
                     Text(Self.optionLabel(option, for: .perfOverlay)).tag(option)
@@ -248,14 +316,6 @@ struct GameDefaultsView: View {
             }
             .labelsHidden()
             .fixedSize()
-        }
-        .contextMenu {
-            if resolved(.perfOverlay).source == .user || resolved(.metalHUD).source == .user {
-                Button(String(localized: "Reset to Bridgeplay's Default")) {
-                    save(.perfOverlay, nil)
-                    save(.metalHUD, nil)
-                }
-            }
         }
     }
 
@@ -266,9 +326,7 @@ struct GameDefaultsView: View {
     }
 
     private func choiceRow(_ setting: GameDefaults.Setting) -> some View {
-        HStack(alignment: .center, spacing: 0) {
-            label(setting)
-            Spacer(minLength: 12)
+        settingRow(Self.title(setting), caption(setting), resets: resetActions(setting)) {
             Picker(Self.title(setting), selection: Binding(
                 get: { resolved(setting).value ?? "" },
                 set: { save(setting, $0.isEmpty ? nil : $0) }
@@ -282,11 +340,6 @@ struct GameDefaultsView: View {
             }
             .labelsHidden()
             .fixedSize()
-        }
-        .contextMenu {
-            ForEach(resetActions(setting), id: \.label) { action in
-                Button(action.label, action: action.perform)
-            }
         }
     }
 
@@ -424,16 +477,16 @@ struct GameDefaultsView: View {
         case .backend: String(localized: "Automatic picks D3DMetal when the Game Porting Toolkit is linked, and DXMT otherwise.")
         case .highResolution: String(localized: "Sharper on Retina displays, but games run slower.")
         case .metalHUD: String(localized: "Shows frame rate and GPU details in a corner while you play.")
-        case .perfOverlay: String(localized: "Frame rate, frame time, CPU, GPU, memory and battery in the top-left corner while you play, or Apple's Metal HUD.")
+        case .perfOverlay: String(localized: "Frame rate and system stats in the top-left corner while you play, or Apple's Metal HUD.")
         case .nvapi: String(localized: "Lets games offer DLSS, served by MetalFX. Some games take NVIDIA-only paths with it.")
         case .metalFX: String(localized: "Only takes effect when DLSS is switched on in the game.")
         case .dlssFrameGen: String(localized: "Lets games offer DLSS frame generation. Experimental: it can freeze the Mac on some setups.")
         case .advertiseAVX: String(localized: "Many games quit without it.")
         case .msync: String(localized: "Automatic follows the engine.")
         case .vsync: String(localized: "Waits for the display even when a game turns VSync off.")
-        case .frameLimit: String(localized: "Holds games to this many frames per second, from 15 up to the display's refresh rate, and waits for the display they are on. The display's refresh rate is not changed.")
-        case .frameLimitOff: String(localized: "Applies the limit above. Off, games run without one and the slider keeps its value.")
-        case .scalingFilter: String(localized: "How a game's frames are scaled up to the screen when it draws fewer pixels, as with High Resolution off. Automatic keeps what Wine does there, sharp pixels; Linear smooths them.")
+        case .frameLimit: String(localized: "Paced to the display. Its refresh rate stays as it is.")
+        case .frameLimitOff: String(localized: "Off, games run without a limit and the slider keeps its value.")
+        case .scalingFilter: String(localized: "When a game draws fewer pixels than the screen, as with High Resolution off. Automatic keeps Wine's sharp pixels.")
         case .frameGen, .frameGenQuality, .frameGenEngine: ""
         case .frameGenUI: String(localized: "Keeps static HUD and menus sharp.")
         case .frameGenFallback: String(localized: "Skips generated frames that would smear.")

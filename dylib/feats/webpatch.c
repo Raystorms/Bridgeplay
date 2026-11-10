@@ -367,7 +367,8 @@ static int out_expand(np_out_t *o, const char *replace, const np_cap_t *caps) {
     "padding:0;margin:10px 0;background:none}" \
     ".MSCXPanel .MSCXDrop>*{width:100%;max-width:none;margin:0}" \
     ".MSCXNoBottomGap{margin-bottom:0}" \
-    ".MSCXPanel .MSCXDim{opacity:.45;pointer-events:none}" \
+    ".MSCXPanel .MSCXDim{opacity:.55;filter:grayscale(1);pointer-events:none}" \
+    ".MSCXPanel .MSCXDetail{color:#9da3a9;font-size:14px;line-height:20px;margin:-2px 0 12px}" \
     ".MSCXBtns{display:flex;gap:8px}" \
     ".MSCXBtn{background:#3d4450;color:#fff;border:none;border-radius:2px;padding:6px 14px;" \
     "font-size:14px;cursor:pointer}.MSCXBtn:hover{background:#4c5361}" \
@@ -437,9 +438,11 @@ static int out_expand(np_out_t *o, const char *replace, const np_cap_t *caps) {
     "D=(k,l,O,n)=>(0," RT ".jsx)(" BARREL ".m,{label:l,strClassName:\"MSCXDrop\",rgOptions:O," \
     "selectedOption:n(ev(k)),onChange:v=>s([[k,v.data===n(dv(k))?\"\":v.data]])},k)," \
     "lc=z=>x=>(x||z).toLowerCase()," \
+    /* A section's description under its title, as Steam's own sections (Steam Cloud) have. */ \
+    "DT=d=>(0," RT ".jsx)(\"div\",{className:\"MSCXDetail\",children:d})," \
     "fz=x=>{x=(x||\"\").toLowerCase();return x===\"1\"?\"2\":/^(0|off|false|no)?$/.test(x)?\"0\":x}," \
     "fo=fz(ev(\"BRIDGEPLAY_FRAMEGEN\"))!==\"0\"," \
-    "FG=()=>(0," RT ".jsxs)(" BARREL ".XY,{label:\"Frame Generation (Experimental. Adds input lag)\",children:[" \
+    "FG=()=>(0," RT ".jsxs)(" BARREL ".XY,{label:\"Frame Generation\",children:[DT(\"Experimental. Adds input lag.\")," \
     "D(\"BRIDGEPLAY_FRAMEGEN\",\"Mode\",[{data:\"0\",label:\"Off\"},{data:\"2\",label:\"2x\"}," \
     "{data:\"3\",label:\"3x\"},{data:\"adaptive\",label:\"Adaptive (fills to display refresh)\"}],fz)," \
     "fo&&D(\"BRIDGEPLAY_FRAMEGEN_QUALITY\",\"Quality\",[{data:\"performance\",label:\"Performance\"}," \
@@ -451,11 +454,11 @@ static int out_expand(np_out_t *o, const char *replace, const np_cap_t *caps) {
     /* The performance overlay and Apple's Metal HUD are one choice, so only one of them \
        is ever on screen. The Metal HUD wins in overlay-shim when both come from the confs. */ \
     "pf=x=>{x=(x||\"\").toLowerCase();return x===\"1\"?\"fps\":/^(fps|summary|detailed)$/.test(x)?x:\"0\"}," \
-    "PO=(l,O)=>(0," RT ".jsx)(" BARREL ".XY,{label:l,children:(0," RT ".jsx)(" BARREL ".m,{rgOptions:O," \
+    "PO=(l,d,O)=>(0," RT ".jsxs)(" BARREL ".XY,{label:l,children:[DT(d),(0," RT ".jsx)(" BARREL ".m,{rgOptions:O," \
     "selectedOption:\"1\"===ev(\"MTL_HUD_ENABLED\")?\"hud\":pf(ev(\"BRIDGEPLAY_PERF_OVERLAY\"))," \
     "onChange:v=>{const h=\"hud\"===v.data,p=h?\"0\":v.data;" \
     "s([[\"BRIDGEPLAY_PERF_OVERLAY\",pf(dv(\"BRIDGEPLAY_PERF_OVERLAY\"))===p?\"\":p]," \
-    "[\"MTL_HUD_ENABLED\",(\"1\"===dv(\"MTL_HUD_ENABLED\"))===h?\"\":h?\"1\":\"0\"]])}})},\"pov\")," \
+    "[\"MTL_HUD_ENABLED\",(\"1\"===dv(\"MTL_HUD_ENABLED\"))===h?\"\":h?\"1\":\"0\"]])}})]},\"pov\")," \
     /* The frame rate limit: a slider in whole frames per second from 15 to the fastest \
        display's refresh rate (Fx.fm), and Enable frame limit, which applies it; unchecked, the \
        slider dims and keeps its value (BRIDGEPLAY_FPS_LIMIT_OFF=1). overlay-shim clamps to the display the game \
@@ -469,14 +472,14 @@ static int out_expand(np_out_t *o, const char *replace, const np_cap_t *caps) {
     "/^\\d+$/.test(x)&&+x>=10&&+x<=360?Math.min(fm,Math.max(15,+x)):0}," \
     "SL=globalThis.MSCXSliderField||(globalThis.MSCXSliderField=(()=>{try{return Object.values(" BARREL ")" \
     ".find(f=>typeof f===\"function\"&&/\"SliderField\"/.test(String(f)))}catch(e){return null}})())," \
-    "FL=(l,dl)=>{const n=lf(ev(\"BRIDGEPLAY_FPS_LIMIT\")),off=!n||ev(\"BRIDGEPLAY_FPS_LIMIT_OFF\")===\"1\",v=n||fm," \
+    "FL=(l,d,dl)=>{const n=lf(ev(\"BRIDGEPLAY_FPS_LIMIT\")),off=!n||ev(\"BRIDGEPLAY_FPS_LIMIT_OFF\")===\"1\",v=n||fm," \
     "set=(x,top)=>{x=Math.min(top||fm,Math.max(15,Math.round(+x)));if(!(x>=15))return;const b=dv(\"BRIDGEPLAY_FPS_LIMIT\");" \
     "s([[\"BRIDGEPLAY_FPS_LIMIT\",/^\\d+$/.test(b)&&+b===x?\"\":String(x)]])}," \
     "tog=on=>{const d=!on,b=dv(\"BRIDGEPLAY_FPS_LIMIT_OFF\")===\"1\",ps=[[\"BRIDGEPLAY_FPS_LIMIT_OFF\",d?(b?\"\":\"1\"):(b?\"0\":\"\")]];" \
     "d||n||ps.push([\"BRIDGEPLAY_FPS_LIMIT\",String(v)]);s(ps)}," \
     "R=[];for(let x=15;x<fm;x+=5)R.push(x);R.push(fm);R.indexOf(v)<0&&R.push(v);" \
-    "return(0," RT ".jsxs)(" BARREL ".XY,{label:l,children:[(0," RT ".jsx)(\"div\",{className:off?\"MSCXDim\":\"\",children:" \
-    "SL?(0," RT ".jsx)(SL,{min:15,max:fm,value:v,showValue:!0,valueSuffix:\" FPS\",disabled:off," \
+    "return(0," RT ".jsxs)(" BARREL ".XY,{label:l,children:[DT(d),(0," RT ".jsx)(\"div\",{className:off?\"MSCXDim\":\"\",children:" \
+    "SL?(0," RT ".jsx)(SL,{min:15,max:fm,value:v,showValue:!0,valueSuffix:\" FPS\",showBookendLabels:!0,disabled:off," \
     "npKey:\"BRIDGEPLAY_FPS_LIMIT\",npSet:x=>set(x,360),onChange:x=>{off||set(x)}}):" \
     "(0," RT ".jsx)(" BARREL ".m,{rgOptions:R.sort((a,b)=>a-b).map(x=>({data:x,label:x+\" FPS\"})),selectedOption:v," \
     "disabled:off,npKey:\"BRIDGEPLAY_FPS_LIMIT\",npSet:x=>set(x,360),onChange:o=>{off||set(o.data)}})})," \
@@ -485,9 +488,9 @@ static int out_expand(np_out_t *o, const char *replace, const np_cap_t *caps) {
     /* The filter Core Animation scales the game's frames to the screen with. 0 leaves it as \
        Wine (nearest with High Resolution off) or a native game (linear) sets it. */ \
     "sq=x=>{x=(x||\"\").toLowerCase();return/^(linear|nearest|integer)$/.test(x)?x:\"0\"}," \
-    "SQ=(l,O)=>(0," RT ".jsx)(" BARREL ".XY,{label:l,children:(0," RT ".jsx)(" BARREL ".m,{rgOptions:O," \
+    "SQ=(l,d,O)=>(0," RT ".jsxs)(" BARREL ".XY,{label:l,children:[DT(d),(0," RT ".jsx)(" BARREL ".m,{rgOptions:O," \
     "selectedOption:sq(ev(\"BRIDGEPLAY_SCALING_FILTER\"))," \
-    "onChange:v=>s([[\"BRIDGEPLAY_SCALING_FILTER\",sq(dv(\"BRIDGEPLAY_SCALING_FILTER\"))===v.data?\"\":v.data]])})},\"scf\")," \
+    "onChange:v=>s([[\"BRIDGEPLAY_SCALING_FILTER\",sq(dv(\"BRIDGEPLAY_SCALING_FILTER\"))===v.data?\"\":v.data]])})]},\"scf\")," \
     /* A toggle that is on unless set to "0" (upstream 1.2.0: AVX2, FEX x87 precision). */ \
     "X=(k,l)=>(0," RT ".jsx)(" BARREL ".Yh,{className:\"MSCXRow\",label:l," \
     "checked:\"0\"!==ev(k),onChange:v=>s([[k,v?\"\":\"0\"]])},k)," \
@@ -522,11 +525,11 @@ static int out_expand(np_out_t *o, const char *replace, const np_cap_t *caps) {
     "\"BRIDGEPLAY_FRAMEGEN_ENGINE\",\"BRIDGEPLAY_VSYNC\",\"BRIDGEPLAY_BACKEND\",\"BRIDGEPLAY_PERF_OVERLAY\",\"BRIDGEPLAY_FPS_LIMIT\",\"BRIDGEPLAY_FPS_LIMIT_OFF\",\"BRIDGEPLAY_SCALING_FILTER\"].filter(k=>\"DXMT_CONFIG\"===k?fe.some(fk):!!A(k));" \
     "if(nat)return(0," RT ".jsx)(\"div\",{className:\"MSCXPanel\",children:(0," RT ".jsxs)(" RT ".Fragment,{children:[" \
     "(0," RT ".jsx)(\"style\",{children:" NP_CX_OPTIONS_CSS "})," \
-    "PO(\"Performance Overlay (In game, ⌥⌘P opens quick settings for these controls)\",[{data:\"0\",label:\"Off\"},{data:\"fps\",label:\"FPS\"}," \
+    "PO(npL(\"Performance Overlay\",\"性能叠加层\",\"Overlay delle prestazioni\"),npL(\"In game, ⌥⌘P opens quick settings for these controls.\",\"游戏中按 ⌥⌘P 打开这些设置的快捷面板。\",\"In gioco, ⌥⌘P apre le impostazioni rapide di questi controlli.\"),[{data:\"0\",label:\"Off\"},{data:\"fps\",label:\"FPS\"}," \
     "{data:\"summary\",label:\"Summary (FPS, frame time, CPU, GPU, memory, battery)\"}," \
     "{data:\"detailed\",label:\"Detailed (adds a frame-time graph)\"},{data:\"hud\",label:\"Apple Metal HUD\"}])," \
-    "FL(\"Frame Rate Limit (Paced to the display. Its refresh rate stays as it is)\",\"Enable frame limit\")," \
-    "SQ(\"Scaling Filter (When the game draws fewer pixels than the screen, as with High Resolution off)\",[" \
+    "FL(npL(\"Frame Rate Limit\",\"帧率限制\",\"Limite di fotogrammi\"),npL(\"Paced to the display. Its refresh rate stays as it is.\",\"与显示器同步，不会更改其刷新率。\",\"Sincronizzato con il display, la cui frequenza non cambia.\"),npL(\"Enable frame limit\",\"启用帧率限制\",\"Attiva limite di fotogrammi\"))," \
+    "SQ(npL(\"Scaling Filter\",\"缩放过滤\",\"Filtro di scala\"),npL(\"When the game draws fewer pixels than the screen, as with High Resolution off.\",\"当游戏绘制的像素少于屏幕时生效，例如关闭高分辨率时。\",\"Quando il gioco disegna meno pixel dello schermo, come con Alta risoluzione disattivata.\"),[" \
     "{data:\"0\",label:\"Automatic (as the game sets it)\"},{data:\"linear\",label:\"Linear (smooth)\"}," \
     "{data:\"nearest\",label:\"Nearest (sharp pixels at any scale)\"}," \
     "{data:\"integer\",label:\"Integer (sharp at exact 2x or 3x, smooth otherwise)\"}]),FG()," \
@@ -550,19 +553,15 @@ static int out_expand(np_out_t *o, const char *replace, const np_cap_t *caps) {
     "T([\"WINEMSYNC\"],\"MSync\",\"1\",\"0\")," \
     "T([\"BRIDGEPLAY_RETINA\"],npL(\"High Resolution\",\"高分辨率\",\"Alta risoluzione\"),\"1\",\"0\")" \
     "]},\"gfx\")," \
-    "PO(npL(\"Performance Overlay (In game, ⌥⌘P opens quick settings for these controls)\",\"性能叠加层（游戏中按 ⌥⌘P 打开这些设置的快捷面板）\",\"Overlay delle prestazioni (in gioco, ⌥⌘P apre le impostazioni rapide di questi controlli)\"),[" \
+    "PO(npL(\"Performance Overlay\",\"性能叠加层\",\"Overlay delle prestazioni\"),npL(\"In game, ⌥⌘P opens quick settings for these controls.\",\"游戏中按 ⌥⌘P 打开这些设置的快捷面板。\",\"In gioco, ⌥⌘P apre le impostazioni rapide di questi controlli.\"),[" \
     "{data:\"0\",label:npL(\"Off\",\"关闭\",\"Disattivato\")},{data:\"fps\",label:\"FPS\"}," \
     "{data:\"summary\",label:npL(\"Summary (FPS, frame time, CPU, GPU, memory, battery)\"," \
     "\"摘要（FPS、帧时间、CPU、GPU、内存、电池）\",\"Riepilogo (FPS, tempo per fotogramma, CPU, GPU, memoria, batteria)\")}," \
     "{data:\"detailed\",label:npL(\"Detailed (adds a frame-time graph)\",\"详细（增加帧时间图表）\"," \
     "\"Dettagliato (aggiunge il grafico dei tempi per fotogramma)\")}," \
     "{data:\"hud\",label:npL(\"Apple Metal HUD\",\"Apple Metal 性能监视器\",\"Metal HUD di Apple\")}])," \
-    "FL(npL(\"Frame Rate Limit (Paced to the display. Its refresh rate stays as it is)\"," \
-    "\"帧率限制（与显示器同步，不会更改其刷新率）\",\"Limite di fotogrammi (sincronizzato con il display, la cui frequenza non cambia)\")," \
-    "npL(\"Enable frame limit\",\"启用帧率限制\",\"Attiva limite di fotogrammi\"))," \
-    "SQ(npL(\"Scaling Filter (When the game draws fewer pixels than the screen, as with High Resolution off)\"," \
-    "\"缩放过滤（当游戏绘制的像素少于屏幕时生效，例如关闭高分辨率时）\"," \
-    "\"Filtro di scala (quando il gioco disegna meno pixel dello schermo, come con Alta risoluzione disattivata)\"),[" \
+        "FL(npL(\"Frame Rate Limit\",\"帧率限制\",\"Limite di fotogrammi\"),npL(\"Paced to the display. Its refresh rate stays as it is.\",\"与显示器同步，不会更改其刷新率。\",\"Sincronizzato con il display, la cui frequenza non cambia.\"),npL(\"Enable frame limit\",\"启用帧率限制\",\"Attiva limite di fotogrammi\"))," \
+    "SQ(npL(\"Scaling Filter\",\"缩放过滤\",\"Filtro di scala\"),npL(\"When the game draws fewer pixels than the screen, as with High Resolution off.\",\"当游戏绘制的像素少于屏幕时生效，例如关闭高分辨率时。\",\"Quando il gioco disegna meno pixel dello schermo, come con Alta risoluzione disattivata.\"),[" \
     "{data:\"0\",label:npL(\"Automatic (Wine keeps pixels sharp with High Resolution off)\"," \
     "\"自动（关闭高分辨率时 Wine 保持像素锐利）\",\"Automatico (con Alta risoluzione disattivata Wine mantiene i pixel nitidi)\")}," \
     "{data:\"linear\",label:npL(\"Linear (smooth)\",\"线性（平滑）\",\"Lineare (morbido)\")}," \
@@ -570,12 +569,12 @@ static int out_expand(np_out_t *o, const char *replace, const np_cap_t *caps) {
     "\"Nearest (pixel nitidi a qualsiasi scala)\")}," \
     "{data:\"integer\",label:npL(\"Integer (sharp at exact 2x or 3x, smooth otherwise)\"," \
     "\"整数（正好 2 倍或 3 倍时锐利，其他比例平滑）\",\"Intero (nitido a 2x o 3x esatti, morbido altrimenti)\")}])," \
-    "dx&&(0," RT ".jsx)(" BARREL ".XY," \
-    "{label:npL(\"MetalFX Upscaling (Samples from the resolution the game is set to)\"," \
-    "\"MetalFX 超分辨率（以游戏设置的分辨率为采样来源）\",\"Upscaling MetalFX (ingrandisce l'immagine dalla risoluzione impostata nel gioco)\")," \
-    "children:(0," RT ".jsx)(" BARREL ".m,{rgOptions:U," \
+    "dx&&(0," RT ".jsxs)(" BARREL ".XY," \
+    "{label:npL(\"MetalFX Upscaling\",\"MetalFX 超分辨率\",\"Upscaling MetalFX\")," \
+    "children:[DT(npL(\"Samples from the resolution the game is set to.\",\"以游戏设置的分辨率为采样来源。\"," \
+    "\"Ingrandisce l'immagine dalla risoluzione impostata nel gioco.\")),(0," RT ".jsx)(" BARREL ".m,{rgOptions:U," \
     "selectedOption:sw?(U.find(u=>u.data&&+u.data===fn)||{data:String(fn)}).data:\"\"," \
-    "onChange:v=>s([[\"DXMT_METALFX_SPATIAL_SWAPCHAIN\",v.data?\"1\":\"\"],[\"DXMT_CONFIG\",fx(v.data)]])})},\"usf\")," \
+    "onChange:v=>s([[\"DXMT_METALFX_SPATIAL_SWAPCHAIN\",v.data?\"1\":\"\"],[\"DXMT_CONFIG\",fx(v.data)]])})]},\"usf\")," \
     "FG()," \
     "(0," RT ".jsxs)(" BARREL ".XY,{label:npL(\"Controllers\",\"控制器\",\"Controller\"),children:[" \
     "T([\"BRIDGEPLAY_RAW_CONTROLLERS\"],npL(\"Let games read controllers directly (Recommended on Mac. Turn off only for Steam Input remapping)\"," \
