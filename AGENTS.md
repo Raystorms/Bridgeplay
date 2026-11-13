@@ -40,6 +40,7 @@ change the real Steam and engines on this Mac (see [docs/DEVELOPING.md](docs/DEV
 |---|---|
 | Build, try a change in Steam, logs, checks | [docs/DEVELOPING.md](docs/DEVELOPING.md), [docs/BUILD-LOCAL.md](docs/BUILD-LOCAL.md) |
 | Where new code goes | [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) |
+| Any UI: app, installer, in-game overlay, Steam tab, copy | [docs/DESIGN.md](docs/DESIGN.md) first; the visual page is `docs/design/index.html` |
 | Steam hooks, signatures, the run script | [dylib/AGENTS.md](dylib/AGENTS.md) |
 | App, Setup Assistant, strings, Swift tests | [app/AGENTS.md](app/AGENTS.md) |
 | Add or change a gamefix, graphics backend choice | [docs/GAMEFIXES.md](docs/GAMEFIXES.md), [gamefixes/README.md](gamefixes/README.md) |
