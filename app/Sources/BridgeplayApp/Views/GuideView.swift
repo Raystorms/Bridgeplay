@@ -50,13 +50,8 @@ struct GuideView: View {
 
     private var header: some View {
         VStack(alignment: .leading, spacing: 10) {
-            Text("Guide")
-                .font(BP.sans(11, .semibold))
-                .tracking(0.9)
-                .textCase(.uppercase)
-                .foregroundStyle(BP.iridescent)
             Text("Bridgeplay lives in Steam")
-                .font(BP.sans(30, .semibold))
+                .font(BP.headline(30))
                 .tracking(-1)
             Text("Windows games install and start from your Steam library like Mac games. Each game's Bridgeplay settings are in Steam, on its Properties page, and every one is explained below.")
                 .font(BP.sans(14))
@@ -82,7 +77,7 @@ struct GuideView: View {
         VStack(alignment: .leading, spacing: 18) {
             VStack(alignment: .leading, spacing: 6) {
                 Text("Every setting on the Bridgeplay tab")
-                    .font(BP.sans(20, .semibold))
+                    .font(BP.headline(20))
                     .tracking(-0.5)
                 Text("Drawn the way Steam shows them. Changes apply the next time the game starts. Not sure? Leave a setting as it is: Bridgeplay picks what works for each game.")
                     .font(BP.sans(13))
@@ -162,7 +157,7 @@ struct GuideView: View {
     private var tips: some View {
         VStack(alignment: .leading, spacing: 12) {
             Text("Good to know")
-                .font(BP.sans(20, .semibold))
+                .font(BP.headline(20))
                 .tracking(-0.5)
             VStack(spacing: 0) {
                 ForEach(Array(Self.tips.enumerated()), id: \.offset) { index, tip in

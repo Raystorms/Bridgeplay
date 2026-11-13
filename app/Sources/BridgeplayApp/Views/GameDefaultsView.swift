@@ -263,9 +263,6 @@ struct GameDefaultsView: View {
 
     private func header(_ title: LocalizedStringKey) -> some View {
         Text(title)
-            .font(BP.sans(12, .semibold))
-            .tracking(0.2)
-            .foregroundStyle(BP.fg2)
     }
 
     private func footer(_ text: LocalizedStringKey) -> some View {
@@ -568,8 +565,6 @@ private struct DefaultsHero: View {
 
     var body: some View {
         ZStack(alignment: .leading) {
-            // The aurora's blurred edges fade to this, not to the page
-            Color.black
             // Only the aurora redraws per frame; the grid and the text stay put
             TimelineView(.animation(minimumInterval: 1 / 30, paused: reduceMotion || !appearsActive)) { context in
                 let t = reduceMotion ? 1.2 : context.date.timeIntervalSinceReferenceDate * 0.6
@@ -578,7 +573,7 @@ private struct DefaultsHero: View {
             GridLines()
                 VStack(alignment: .leading, spacing: 8) {
                     Text("Your Game Defaults")
-                        .font(BP.sans(24, .semibold))
+                        .font(BP.headline(24))
                         .tracking(-0.7)
                         .foregroundStyle(BP.fg)
                     Text("Every game starts with these, unless it has its own settings in Steam.")
@@ -596,8 +591,6 @@ private struct DefaultsHero: View {
         .frame(height: 148)
         .clipShape(RoundedRectangle(cornerRadius: BP.radius, style: .continuous))
         .overlay(RoundedRectangle(cornerRadius: BP.radius, style: .continuous).strokeBorder(BP.line, lineWidth: 1))
-        // The aurora card stays dark in Light Mode too, like artwork on the page.
-        .environment(\.colorScheme, .dark)
         .padding(.horizontal, 20)
         .padding(.top, 14)
         .padding(.bottom, 4)

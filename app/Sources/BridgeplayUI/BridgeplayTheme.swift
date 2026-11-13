@@ -1,48 +1,39 @@
-import AppKit
 import CoreText
 import SwiftUI
 
-// Bridgeplay's surfaces follow the Mac's appearance (Light, Dark, Auto) and text uses the
-// system font, as the macOS Human Interface Guidelines ask. The brand stays in the
-// violet-blue-pink gradient (progress, a switch that's on, a ready headline) and the wordmark.
+// The look of bridgeplay.dev (styles.css :root) for the app's own surfaces: black canvas,
+// near-white type, hairline borders, small radii, and the violet-blue-pink gradient kept for
+// emphasis only (progress, the last step, one word of a headline). Headlines are set in Geist,
+// the brand's voice; everything a person reads or operates uses the system font, as macOS does.
 public enum BP {
-    public static let bg = Color(nsColor: .windowBackgroundColor)
-    public static let raise = adaptive(light: 0xFFFFFF, dark: 0x1C1C1E)
-    public static let raise2 = adaptive(light: Color.black.opacity(0.06), dark: Color.white.opacity(0.1))
-    public static let fg = Color(nsColor: .labelColor)
-    public static let fg2 = Color(nsColor: .secondaryLabelColor)
-    public static let fg3 = adaptive(light: 0x6E6E73, dark: 0x8E8E93)
-    public static let line = Color(nsColor: .separatorColor)
-    public static let lineStrong = adaptive(light: Color.black.opacity(0.18), dark: Color.white.opacity(0.2))
-    // The pill button's fill and text: white on black in Dark Mode, black on white in Light.
-    public static let ink = adaptive(light: 0x1D1D1F, dark: 0xF5F5F7)
-    public static let onInk = adaptive(light: 0xFFFFFF, dark: 0x000000)
+    public static let bg = Color(hex: 0x000000)
+    public static let raise = Color(hex: 0x0D0D0F)
+    public static let raise2 = Color(hex: 0x161618)
+    public static let fg = Color(hex: 0xF5F5F7)
+    public static let fg2 = Color(hex: 0xA1A1A6)
+    public static let fg3 = Color(hex: 0x86868B)
+    public static let line = Color.white.opacity(0.08)
+    public static let lineStrong = Color.white.opacity(0.18)
     public static let violet = Color(hex: 0x8B7BFF)
     public static let blue = Color(hex: 0x4FB3FF)
     public static let pink = Color(hex: 0xFF7AC6)
-    public static let green = Color(nsColor: .systemGreen)
-    public static let orange = Color(nsColor: .systemOrange)
-    public static let red = Color(nsColor: .systemRed)
+    public static let green = Color(hex: 0x30D158)
+    public static let orange = Color(hex: 0xFF9F0A)
+    public static let red = Color(hex: 0xFF453A)
 
     public static let iridescent = LinearGradient(colors: [violet, blue, pink], startPoint: .leading, endPoint: .trailing)
     public static let iridescentDiagonal = LinearGradient(colors: [violet, blue, pink], startPoint: .topLeading, endPoint: .bottomTrailing)
 
     public static let radius: CGFloat = 12
 
-    // The system font (SF Pro), so text matches the menus, dialogs and controls around it.
     public static func sans(_ size: CGFloat, _ weight: Font.Weight = .regular) -> Font {
         .system(size: size, weight: weight)
     }
 
-    private static func adaptive(light: UInt32, dark: UInt32) -> Color {
-        adaptive(light: Color(hex: light), dark: Color(hex: dark))
-    }
-
-    private static func adaptive(light: Color, dark: Color) -> Color {
-        let light = NSColor(light), dark = NSColor(dark)
-        return Color(nsColor: NSColor(name: nil) { appearance in
-            appearance.bestMatch(from: [.aqua, .darkAqua]) == .darkAqua ? dark : light
-        })
+    // Page, hero and section headlines
+    public static func headline(_ size: CGFloat) -> Font {
+        registerFonts()
+        return .custom("Geist", size: size).weight(.semibold)
     }
 
     public static func display(_ size: CGFloat) -> Font {
@@ -106,7 +97,7 @@ public struct PillButtonStyle: ButtonStyle {
             .background {
                 switch kind {
                 case .primary:
-                    shape.fill(isEnabled ? AnyShapeStyle(BP.ink.opacity(configuration.isPressed ? 0.85 : 1)) : AnyShapeStyle(BP.raise2))
+                    shape.fill(configuration.isPressed ? Color.white.opacity(0.85) : (isEnabled ? Color.white : BP.raise2))
                 case .secondary:
                     shape.fill(configuration.isPressed ? BP.raise2 : Color.clear)
                         .overlay(shape.strokeBorder(BP.lineStrong, lineWidth: 1))
@@ -121,7 +112,7 @@ public struct PillButtonStyle: ButtonStyle {
 
     private var foreground: Color {
         switch kind {
-        case .primary: isEnabled ? BP.onInk : BP.fg3
+        case .primary: isEnabled ? .black : BP.fg3
         case .secondary: isEnabled ? BP.fg : BP.fg3
         case .plain: isEnabled ? BP.fg2 : BP.fg3.opacity(0.6)
         }
@@ -238,17 +229,15 @@ public struct GlassMark: View {
 
 private struct BridgeStrokes: View {
     let size: CGFloat
-    // Near-white in either appearance: the mark always sits on its black tile.
-    private static let ink = Color(hex: 0xF5F5F7)
 
     var body: some View {
         ZStack {
             BridgeShape(part: .deck)
-                .stroke(Self.ink, style: StrokeStyle(lineWidth: BridgeShape.width(.deck, size: size), lineCap: .round))
+                .stroke(BP.fg, style: StrokeStyle(lineWidth: BridgeShape.width(.deck, size: size), lineCap: .round))
             BridgeShape(part: .cable)
-                .stroke(Self.ink, style: StrokeStyle(lineWidth: BridgeShape.width(.cable, size: size), lineCap: .round, lineJoin: .round))
+                .stroke(BP.fg, style: StrokeStyle(lineWidth: BridgeShape.width(.cable, size: size), lineCap: .round, lineJoin: .round))
             BridgeShape(part: .echo)
-                .stroke(Self.ink.opacity(0.35), style: StrokeStyle(lineWidth: BridgeShape.width(.echo, size: size), lineCap: .round))
+                .stroke(BP.fg.opacity(0.35), style: StrokeStyle(lineWidth: BridgeShape.width(.echo, size: size), lineCap: .round))
         }
     }
 }

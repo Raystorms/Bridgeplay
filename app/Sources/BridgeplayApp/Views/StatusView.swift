@@ -69,7 +69,6 @@ struct StatusRow: View {
                     Image(systemName: tone.symbol)
                         .font(.system(size: 8))
                         .foregroundStyle(tone.color)
-                        .shadow(color: tone.color.opacity(tone == .ok || tone == .warning || tone == .bad ? 0.7 : 0), radius: 3)
                         .contentTransition(.symbolEffect(.replace))
                         .frame(width: StatusMetrics.symbolWidth)
                         .accessibilityHidden(true)

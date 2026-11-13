@@ -74,8 +74,12 @@ struct RootView: View {
                     }
                 }
                 .listStyle(.sidebar)
-                .safeAreaInset(edge: .bottom, spacing: 0) { brandFooter }
-                .navigationSplitViewColumnWidth(min: 170, ideal: 180, max: 260)
+                // The black canvas runs under the sidebar too
+                .scrollContentBackground(.hidden)
+                .background(BP.bg)
+                .safeAreaInset(edge: .top, spacing: 0) { lockup }
+                .safeAreaInset(edge: .bottom, spacing: 0) { credits }
+                .navigationSplitViewColumnWidth(min: 180, ideal: 200, max: 260)
             } detail: {
                 Group {
                     switch pane {
@@ -106,9 +110,9 @@ struct RootView: View {
                         PlayReportThanks()
                     }
                 }
-                // One window background behind the heroes and the grouped forms
                 .scrollContentBackground(.hidden)
                 .background(BP.bg)
+                .toolbarBackground(BP.bg, for: .windowToolbar)
             }
         }
         // While Report Your Games… is open, it presents the consent sheet itself.
@@ -120,30 +124,51 @@ struct RootView: View {
                                     set: { if !$0 { PlayReports.shared.closeBulk() } })) {
             BulkReportSheet()
         }
+        .font(BP.sans(13))
+        .tint(BP.blue)
+        .preferredColorScheme(.dark)
         // The window closed: a Later for the star card, which stays away this run.
         .onDisappear { StarPrompt.shared.later() }
     }
 
-    // The lockup and version, quietly at the foot of the sidebar. Credits are in About Bridgeplay.
-    private var brandFooter: some View {
-        HStack(spacing: 8) {
+    // The brand lockup: the mark on its tile and the gradient wordmark, on one line.
+    private var lockup: some View {
+        HStack(spacing: 6) {
             BridgeplayMark(size: 20)
-            VStack(alignment: .leading, spacing: 1) {
-                Text(verbatim: "Bridgeplay")
-                    .font(BP.display(11))
-                    .foregroundStyle(BP.iridescent)
-                Text(verbatim: ProductVersion.short)
-                    .font(.caption2)
-                    .monospacedDigit()
-                    .foregroundStyle(.secondary)
-            }
-            .lineLimit(1)
+            Text(verbatim: "Bridgeplay")
+                .font(BP.display(13))
+                .foregroundStyle(BP.iridescent)
+                .lineLimit(1)
+                .fixedSize()
             Spacer(minLength: 0)
         }
-        .help(ProductVersion.display)
-        .padding(.horizontal, 16)
-        .padding(.vertical, 12)
-        .accessibilityElement(children: .combine)
+        .padding(.leading, 18)
+        .padding(.top, 2)
+        .padding(.bottom, 10)
+        .accessibilityHidden(true)
+    }
+
+    // Who Bridgeplay is built on, and the version, at the foot of the sidebar
+    private var credits: some View {
+        VStack(alignment: .leading, spacing: 8) {
+            Text("A fork of [NotProton](https://github.com/NotProtonNot/NotProton), running on [CodeWeavers](https://www.codeweavers.com)' open-source Wine and Apple's Game Porting Toolkit.")
+            Text("If CrossOver works for you,\n[buy it](https://www.codeweavers.com/crossover) to support Wine.")
+            Text(verbatim: ProductVersion.display)
+                .font(BP.sans(11, .medium))
+                .monospacedDigit()
+                .padding(.top, 4)
+        }
+        .font(BP.sans(11))
+        .lineSpacing(2)
+        .foregroundStyle(BP.fg3)
+        .tint(BP.fg2)
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .padding(.horizontal, 18)
+        .padding(.top, 12)
+        .padding(.bottom, 14)
+        .overlay(alignment: .top) {
+            Rectangle().fill(BP.line).frame(height: 1).padding(.horizontal, 12)
+        }
     }
 }
 

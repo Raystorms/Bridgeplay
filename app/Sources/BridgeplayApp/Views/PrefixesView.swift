@@ -202,10 +202,6 @@ struct PrefixesView: View {
         TextWidth.widest(model.prefixes.map(\.library.displayName)) ?? 120
     }
 
-    private var toolWidth: CGFloat {
-        TextWidth.widest(model.prefixes.compactMap(model.lastTool)) ?? 60
-    }
-
     private var lastUsedWidth: CGFloat {
         TextWidth.widest(model.prefixes.map(lastUsed)) ?? 110
     }
@@ -292,7 +288,8 @@ struct PrefixesView: View {
                         .foregroundStyle(contrast == .increased ? .secondary : .tertiary)
                 }
             }
-            .width(min: 60, ideal: toolWidth)
+            // Takes the width the other columns leave, so the dates fit; the full name is in .help
+            .width(min: 80)
 
             TableColumn("App ID", value: \.appID) { row in
                 Text(row.prefix.appID).monospacedDigit().foregroundStyle(.secondary)

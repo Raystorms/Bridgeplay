@@ -12,7 +12,10 @@ struct BackupsView: View {
             } else if model.backups.isEmpty {
                 ContentUnavailableView(
                     String(localized: "No Backups"),
-                    systemImage: "externaldrive.badge.timemachine"
+                    systemImage: "externaldrive.badge.timemachine",
+                    description: Text(
+                        String(localized: "A backup appears here once you back up a prefix on the Prefixes page.")
+                    )
                 )
                 .frame(maxWidth: .infinity, maxHeight: .infinity)
             } else {

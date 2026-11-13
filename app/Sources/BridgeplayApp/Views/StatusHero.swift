@@ -12,8 +12,6 @@ struct StatusHero: View {
 
     var body: some View {
         ZStack(alignment: .leading) {
-            // The aurora's blurred edges fade to this, not to the page
-            Color.black
             // Only the aurora redraws per frame; the grid and the text stay put
             TimelineView(.animation(minimumInterval: 1 / 30, paused: reduceMotion || !appearsActive)) { context in
                 let t = reduceMotion ? 1.2 : context.date.timeIntervalSinceReferenceDate * 0.6
@@ -25,7 +23,7 @@ struct StatusHero: View {
                         .shadow(color: BP.violet.opacity(0.45), radius: 18)
                     VStack(alignment: .leading, spacing: 8) {
                         Text(headline)
-                            .font(BP.sans(24, .semibold))
+                            .font(BP.headline(24))
                             .tracking(-0.7)
                             .foregroundStyle(ready ? AnyShapeStyle(BP.iridescent) : AnyShapeStyle(BP.fg))
                         Text(detail)
@@ -45,8 +43,6 @@ struct StatusHero: View {
         .frame(height: 148)
         .clipShape(RoundedRectangle(cornerRadius: BP.radius, style: .continuous))
         .overlay(RoundedRectangle(cornerRadius: BP.radius, style: .continuous).strokeBorder(BP.line, lineWidth: 1))
-        // The aurora card stays dark in Light Mode too, like artwork on the page.
-        .environment(\.colorScheme, .dark)
         .padding(.horizontal, 20)
         .padding(.top, 14)
         .padding(.bottom, 4)
