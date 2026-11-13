@@ -37,6 +37,10 @@ struct SetupPreviewApp: App {
         NSApplication.shared.setActivationPolicy(.regular)
         DispatchQueue.main.async { NSApp.activate() }
         WindowMirror.startIfAsked()
+        // --appearance light|dark overrides the Mac's setting, to check both
+        if let index = CommandLine.arguments.firstIndex(of: "--appearance"), index + 1 < CommandLine.arguments.count {
+            NSApp.appearance = NSAppearance(named: CommandLine.arguments[index + 1] == "light" ? .aqua : .darkAqua)
+        }
     }
 
     var body: some Scene {
@@ -82,6 +86,7 @@ struct SetupPreviewApp: App {
         .defaultLaunchBehavior(Self.mainFirst ? .presented : .suppressed)
         .restorationBehavior(.disabled)
         .commands {
+            SidebarCommands()
             CommandGroup(replacing: .appInfo) {
                 Button("About Bridgeplay") { AboutPanel.show() }
             }

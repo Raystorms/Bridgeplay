@@ -67,6 +67,8 @@ struct BridgeplayApp: App {
     @CommandsBuilder
     private var menus: some Commands {
         CommandGroup(replacing: .newItem) {}
+        // View › Show Sidebar / Hide Sidebar (⌃⌘S)
+        SidebarCommands()
 
         CommandGroup(replacing: .appInfo) {
             Button("About Bridgeplay") { AboutPanel.show() }
@@ -74,15 +76,16 @@ struct BridgeplayApp: App {
         }
 
         CommandGroup(after: .sidebar) {
+            // In the sidebar's order
             Button("Status") { pane = .status }
                 .keyboardShortcut("1", modifiers: .command)
-            Button("Prefixes") { pane = .prefixes }
-                .keyboardShortcut("2", modifiers: .command)
-            Button("Prefix Backups") { pane = .backups }
-                .keyboardShortcut("3", modifiers: .command)
-            Button("Guide") { pane = .guide }
-                .keyboardShortcut("4", modifiers: .command)
             Button("Game Defaults") { pane = .gameDefaults }
+                .keyboardShortcut("2", modifiers: .command)
+            Button("Prefixes") { pane = .prefixes }
+                .keyboardShortcut("3", modifiers: .command)
+            Button("Prefix Backups") { pane = .backups }
+                .keyboardShortcut("4", modifiers: .command)
+            Button("Guide") { pane = .guide }
                 .keyboardShortcut("5", modifiers: .command)
 
             Divider()

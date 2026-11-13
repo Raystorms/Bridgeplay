@@ -38,8 +38,6 @@ struct RootView: View {
     @Environment(SystemStatus.self) private var status
     @Environment(PrefixesModel.self) private var prefixes
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
-    // Ambient motion stops while the window is in the background
-    @Environment(\.appearsActive) private var appearsActive
 
     var body: some View {
         VStack(spacing: 0) {
@@ -58,61 +56,26 @@ struct RootView: View {
             UpdateNotice(busy: status.isBusy || prefixes.isBusy)
 
             NavigationSplitView {
-                // Bridgeplay's own selection: near-white type on a hairline tile, not the
-                // system's accent fill or its grey inactive one.
-                // Plain buttons, not List rows: a table view takes the click first, which made
-                // a page change feel like it hadn't registered.
-                VStack(alignment: .leading, spacing: 4) {
-                    ForEach(Pane.allCases) { item in
-                        SidebarItem(item: item, selected: pane == item) { pane = item }
+                // The system sidebar: its material, selection in the accent colour, the
+                // View menu's Show/Hide Sidebar and the toolbar's toggle.
+                List(selection: Binding<Pane?>(get: { pane }, set: { if let new = $0 { pane = new } })) {
+                    Section {
+                        ForEach([Pane.status, .gameDefaults]) { item in
+                            Label(item.label, systemImage: item.symbol).tag(item)
+                        }
                     }
-                    Spacer(minLength: 0)
-                }
-                // 16 + the item's 10 puts the icons under the logo mark (leading 26)
-                .padding(.horizontal, 16)
-                .padding(.top, 4)
-                .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
-                .background(BP.bg)
-                .safeAreaInset(edge: .top, spacing: 0) {
-                    // The brand lockup: the mark on its tile, a gap of 20% of the tile, the
-                    // gradient wordmark. The tile is centred over the menu's 18 pt icon column
-                    // (SidebarItem: 16 inset + 10 padding).
-                    HStack(spacing: 4.4) {
-                        BridgeplayMark(size: 22)
-                        Text(verbatim: "Bridgeplay")
-                            .font(BP.display(13))
-                            .foregroundStyle(BP.iridescent)
-                        Spacer()
+                    Section {
+                        ForEach([Pane.prefixes, .backups]) { item in
+                            Label(item.label, systemImage: item.symbol).tag(item)
+                        }
                     }
-                    .padding(.leading, 24)
-                    .padding(.trailing, 12)
-                    .padding(.top, 6)
-                    .padding(.bottom, 10)
-                }
-                .safeAreaInset(edge: .bottom, spacing: 0) {
-                    VStack(alignment: .leading, spacing: 10) {
-                        credits
-                        libraryCard
-                        Text(verbatim: ProductVersion.display)
-                            .font(BP.sans(11, .medium))
-                            .foregroundStyle(BP.fg3)
-                            .lineLimit(2)
-                            .frame(maxWidth: .infinity, alignment: .leading)
-                            .padding(.horizontal, 2)
+                    Section {
+                        Label(Pane.guide.label, systemImage: Pane.guide.symbol).tag(Pane.guide)
                     }
-                    .padding(.horizontal, 12)
-                    .padding(.bottom, 12)
                 }
-                // A hairline between the sidebar and the page, full height under the toolbar too
-                .overlay(alignment: .trailing) {
-                    Rectangle()
-                        .fill(BP.line)
-                        .frame(width: 1)
-                        .ignoresSafeArea()
-                }
-                .navigationSplitViewColumnWidth(min: 180, ideal: 200, max: 260)
-                // The sidebar always shows; no button to hide it
-                .toolbar(removing: .sidebarToggle)
+                .listStyle(.sidebar)
+                .safeAreaInset(edge: .bottom, spacing: 0) { brandFooter }
+                .navigationSplitViewColumnWidth(min: 170, ideal: 180, max: 260)
             } detail: {
                 Group {
                     switch pane {
@@ -143,9 +106,9 @@ struct RootView: View {
                         PlayReportThanks()
                     }
                 }
+                // One window background behind the heroes and the grouped forms
                 .scrollContentBackground(.hidden)
                 .background(BP.bg)
-                .toolbarBackground(BP.bg, for: .windowToolbar)
             }
         }
         // While Report Your Games… is open, it presents the consent sheet itself.
@@ -157,50 +120,30 @@ struct RootView: View {
                                     set: { if !$0 { PlayReports.shared.closeBulk() } })) {
             BulkReportSheet()
         }
-        .font(BP.sans(13))
-        .tint(BP.blue)
-        .preferredColorScheme(.dark)
         // The window closed: a Later for the star card, which stays away this run.
         .onDisappear { StarPrompt.shared.later() }
     }
 
-    private var credits: some View {
-        VStack(alignment: .leading, spacing: 6) {
-            Text("A fork of [NotProton](https://github.com/NotProtonNot/NotProton), running on [CodeWeavers](https://www.codeweavers.com)' open-source Wine and Apple's Game Porting Toolkit.")
-            Text("If CrossOver works for you,\n[buy it](https://www.codeweavers.com/crossover) to support Wine.")
-        }
-        .font(BP.sans(11))
-        .lineSpacing(2)
-        .foregroundStyle(BP.fg3)
-        .tint(BP.fg)
-        // The card's full width, so the credit wraps at word groups instead of leaving one word
-        // ("Toolkit.", "it") on a line of its own
-        .frame(maxWidth: .infinity, alignment: .leading)
-        .padding(.horizontal, 2)
-    }
-
-    private var libraryCard: some View {
-        TimelineView(.animation(minimumInterval: 1 / 30, paused: reduceMotion || !appearsActive)) { context in
-            let t = reduceMotion ? 1.2 : context.date.timeIntervalSinceReferenceDate
-            ZStack(alignment: .bottomLeading) {
-                Aurora(t: t * 0.6, lean: 0.5)
-                GameWall(t: t * 0.8)
-                LinearGradient(stops: [.init(color: .clear, location: 0.35), .init(color: .black.opacity(0.92), location: 0.8)],
-                               startPoint: .top, endPoint: .bottom)
-                VStack(alignment: .leading, spacing: 1) {
-                    Text("Windows games.").foregroundStyle(BP.fg)
-                    Text("In your Mac's Steam.").foregroundStyle(BP.iridescent)
-                }
-                .font(BP.sans(13, .semibold))
-                .tracking(-0.2)
-                .shadow(color: .black.opacity(0.8), radius: 6)
-                .padding(12)
+    // The lockup and version, quietly at the foot of the sidebar. Credits are in About Bridgeplay.
+    private var brandFooter: some View {
+        HStack(spacing: 8) {
+            BridgeplayMark(size: 20)
+            VStack(alignment: .leading, spacing: 1) {
+                Text(verbatim: "Bridgeplay")
+                    .font(BP.display(11))
+                    .foregroundStyle(BP.iridescent)
+                Text(verbatim: ProductVersion.short)
+                    .font(.caption2)
+                    .monospacedDigit()
+                    .foregroundStyle(.secondary)
             }
+            .lineLimit(1)
+            Spacer(minLength: 0)
         }
-        .frame(height: 190)
-        .clipShape(RoundedRectangle(cornerRadius: BP.radius, style: .continuous))
-        .overlay(RoundedRectangle(cornerRadius: BP.radius, style: .continuous).strokeBorder(BP.line, lineWidth: 1))
-        .accessibilityHidden(true)
+        .help(ProductVersion.display)
+        .padding(.horizontal, 16)
+        .padding(.vertical, 12)
+        .accessibilityElement(children: .combine)
     }
 }
 
@@ -223,36 +166,5 @@ private struct MigrationBanner: View {
         .background(BP.raise)
         .overlay(alignment: .bottom) { Rectangle().fill(BP.line).frame(height: 1) }
         .accessibilityElement(children: .combine)
-    }
-}
-
-private struct SidebarItem: View {
-    let item: Pane
-    let selected: Bool
-    let select: () -> Void
-    @State private var hovered = false
-
-    var body: some View {
-        let shape = RoundedRectangle(cornerRadius: 8, style: .continuous)
-        let tone = selected || hovered ? BP.fg : BP.fg3
-        Button(action: select) {
-            HStack(spacing: 9) {
-                Image(systemName: item.symbol)
-                    .font(.system(size: 13, weight: .medium))
-                    .frame(width: 18)
-                Text(item.label)
-                    .font(BP.sans(13, selected ? .semibold : .regular))
-                Spacer(minLength: 0)
-            }
-            .foregroundStyle(tone)
-            .padding(.horizontal, 10)
-            .frame(height: 32)
-            // As the brand guidelines' navigation: selected on raise 2, hover on raise
-            .background(shape.fill(selected ? BP.raise2 : (hovered ? BP.raise : .clear)))
-            .contentShape(shape)
-        }
-        .buttonStyle(.plain)
-        .onHover { hovered = $0 }
-        .accessibilityAddTraits(selected ? .isSelected : [])
     }
 }
