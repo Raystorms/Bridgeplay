@@ -2,7 +2,7 @@
 
 Read this before you add or change any user-facing UI. It describes the UI as it is built
 today (version 1, 2026-11), with the file that owns each value. The visual version, with
-swatches, live components and screenshots, is [design/index.html](design/index.html): open
+swatches, live components and screenshots, is [design/ui-design-standard.html](design/ui-design-standard.html): open
 it straight from the file.
 
 New screens reuse what is listed here. If nothing fits, say so in the PR instead of adding
@@ -427,7 +427,7 @@ new UI. Fix them in their own PRs.
 | What | File |
 |---|---|
 | These rules | `docs/DESIGN.md` |
-| The visual page and its screenshots | `docs/design/index.html`, `docs/design/img/` |
+| The visual page and its screenshots | `docs/design/ui-design-standard.html`, `docs/design/img/` |
 | Colours, fonts, pill buttons, the mark | `app/Sources/BridgeplayUI/BridgeplayTheme.swift` |
 | Card and hairline | `app/Sources/BridgeplayUI/SetupCard.swift` |
 | Font files | `app/Sources/BridgeplayUI/Resources/Fonts/` |
@@ -452,6 +452,6 @@ new UI. Fix them in their own PRs.
 ## Keeping this current
 
 A PR that changes a token, a shared component or a rule updates this file and
-`docs/design/index.html` in the same PR. A PR that closes a known gap removes its row.
+`docs/design/ui-design-standard.html` in the same PR. A PR that closes a known gap removes its row.
 Screenshots in `docs/design/img/` come from the debug previews and from the overlay's own
 drawing code, cropped tight. They must not show game covers or personal paths.
