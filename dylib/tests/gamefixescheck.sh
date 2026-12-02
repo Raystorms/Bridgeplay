@@ -4,11 +4,13 @@ set -e
 SRC="${1:-$(dirname "$0")/../feats/compat_run.sh}"
 [ -f "$SRC" ] || { echo "==> gamefixescheck: $SRC not present, skipped"; exit 0; }
 
+hwgl_rename_tool=$(cd "$(dirname "${2:-out/appinfo}")" && pwd)/$(basename "${2:-out/appinfo}")
+
 functions=""
 for name in gamefix_log valid_dll_overrides gamefix_reason gamefix_read gamefix_apply_env \
 	load_gamefixes consume_sidebar_quick_settings resolve_msync graphics_log d3dmetal_engine backend_dlls managed_dlls backend_available dxmt_without_d3d12 \
 	backend_record pe_word pe_words pe_rva_offset pe_imports_d3d12 imports_d3d12 select_backend stage_backend_file restore_stock_dll \
-	activate_backend record_backend rockstar_shim_copy rockstar_put_back rockstar_dxgi_copy rockstar_note rockstar_shim_lock_fd rockstar_shim_in_use rockstar_shim_folders stage_rockstar_shim int2e_shim_copy stage_int2e_shim hwgl_shim_copy hwgl_shim_folder hwgl_shim_other_name hwgl_shim_unstage hwgl_shim_in_use hwgl_shim_prepare stage_hwgl_shim compose_dll_overrides; do
+	activate_backend record_backend rockstar_shim_copy rockstar_put_back rockstar_dxgi_copy rockstar_note rockstar_shim_lock_fd rockstar_shim_in_use rockstar_shim_folders stage_rockstar_shim int2e_shim_copy stage_int2e_shim hwgl_shim_copy hwgl_shim_folder hwgl_shim_other_name hwgl_shim_rename hwgl_shim_remove_copy hwgl_shim_unstage hwgl_shim_in_use hwgl_shim_prepare stage_hwgl_shim compose_dll_overrides; do
 	body=$(sed -n "/^$name() {\$/,/^}\$/p" "$SRC")
 	[ -n "$body" ] || { echo "FAIL: $name not found in $SRC"; exit 1; }
 	functions="$functions
@@ -1325,6 +1327,7 @@ is "the game's launch does not inherit the in-use mark" "3" "$(grep -c '>> "$log
 echo "== HWGL_SHIM stages hwgl-shim/ beside the game exe"
 hwgl_case() {
 	new_case
+	ln -s "$hwgl_rename_tool" "$case_dir/support/appinfo"
 	full_engine
 	engine hwgl-shim/i386-windows/opengl32.dll
 	hwgl_src="$case_dir/engine/lib/notproton-backends/hwgl-shim/i386-windows/opengl32.dll"
@@ -1352,6 +1355,30 @@ user_conf 'HWGL_SHIM=0' 'HWGL_SHIM_DIR=Game RM/bin/Release'
 hwgl_launch waitforexitandrun "$case_dir/game/game.exe"
 is "with the key off the staged copy is removed" "no" "$(there "$exe_dir/opengl32.dll")"
 is "and opengl32 is not overridden" "no" "$(hwgl_overridden)"
+
+hwgl_case
+mkfifo "$exe_dir/opengl32.dll"
+user_conf 'HWGL_SHIM=1' 'HWGL_SHIM_DIR=Game RM/bin/Release'
+hwgl_launch waitforexitandrun "$case_dir/game/game.exe"
+is "a FIFO is left alone without enabling the override" "yes|no" \
+	"$([ -p "$exe_dir/opengl32.dll" ] && echo yes)|$(hwgl_overridden)"
+
+hwgl_case
+printf 'original\n' > "$exe_dir/opengl32.dll"
+rm "$case_dir/support/appinfo"
+ln -s "$hwgl_rename_tool" "$case_dir/support/real-appinfo"
+cat > "$case_dir/support/appinfo" <<'SH'
+#!/bin/sh
+case "$3" in
+  */opengl32.dll) printf 'new wrapper\n' > "$3" ;;
+esac
+exec "${0%/*}/real-appinfo" "$@"
+SH
+chmod +x "$case_dir/support/appinfo"
+user_conf 'HWGL_SHIM=1' 'HWGL_SHIM_DIR=Game RM/bin/Release'
+hwgl_launch waitforexitandrun "$case_dir/game/game.exe"
+is "a DLL published during staging survives and the original stays backed up" "new wrapper|original|no" \
+	"$(cat "$exe_dir/opengl32.dll")|$(cat "$exe_dir/opengl32.dll.bridgeplay-orig")|$(hwgl_overridden)"
 
 hwgl_case
 printf 'a wrapper of its own\n' > "$exe_dir/opengl32.dll"

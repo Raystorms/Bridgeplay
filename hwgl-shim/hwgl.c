@@ -63,7 +63,8 @@ static unsigned (__stdcall *real_glGetError)(void);
 static void (__stdcall *real_glGetIntegerv)(unsigned, int *);
 
 static HANDLE (__stdcall *real_wglCreateContext)(HANDLE);
-static HANDLE (__stdcall *real_wglCreateContextAttribsARB)(HANDLE, HANDLE, const int *);
+typedef HANDLE (__stdcall *create_attribs_fn)(HANDLE, HANDLE, const int *);
+static _Atomic(create_attribs_fn) real_wglCreateContextAttribsARB;
 
 struct extension_cache {
     HANDLE context;
@@ -148,8 +149,6 @@ int __stdcall DllMain(HANDLE self, unsigned reason, void *reserved)
     return 1;
 }
 
-typedef HANDLE (__stdcall *create_attribs_fn)(HANDLE, HANDLE, const int *);
-
 /* Fix 1: turn any 3.x request into something macOS accepts. */
 static HANDLE __stdcall hw_wglCreateContextAttribsARB(HANDLE dc, HANDLE share, const int *attribs)
 {
@@ -182,7 +181,9 @@ static HANDLE __stdcall hw_wglCreateContextAttribsARB(HANDLE dc, HANDLE share, c
     for (int i = 0; i < n_other; i++) out[n++] = other[i];
     out[n] = 0;
 
-    HANDLE ctx = real_wglCreateContextAttribsARB(dc, share, out);
+    create_attribs_fn create_attribs = real_wglCreateContextAttribsARB;
+    if (!create_attribs) return 0;
+    HANDLE ctx = create_attribs(dc, share, out);
     if (!ctx) log_msg("wglCreateContextAttribsARB failed even after rewriting", 0);
     return ctx;
 }
@@ -200,16 +201,18 @@ HANDLE __stdcall hw_wglCreateContext(HANDLE dc)
     if (!legacy) return 0;
 
     /* wglCreateContextAttribsARB can only be looked up with a context current. */
-    if (!real_wglCreateContextAttribsARB) {
+    create_attribs_fn create_attribs = real_wglCreateContextAttribsARB;
+    if (!create_attribs) {
         HANDLE prev_ctx = real_wglGetCurrentContext(), prev_dc = real_wglGetCurrentDC();
         if (real_wglMakeCurrent(dc, legacy)) {
-            real_wglCreateContextAttribsARB = (create_attribs_fn)real_wglGetProcAddress("wglCreateContextAttribsARB");
+            create_attribs = (create_attribs_fn)real_wglGetProcAddress("wglCreateContextAttribsARB");
+            if (create_attribs) real_wglCreateContextAttribsARB = create_attribs;
             real_wglMakeCurrent(prev_dc, prev_ctx);
         }
     }
-    if (!real_wglCreateContextAttribsARB) return legacy;
+    if (!create_attribs) return legacy;
 
-    HANDLE core = real_wglCreateContextAttribsARB(dc, 0, core_attribs);
+    HANDLE core = create_attribs(dc, 0, core_attribs);
     if (!core) {
         log_msg("could not create core context, keeping legacy context", 0);
         return legacy;

@@ -1878,10 +1878,33 @@ hwgl_shim_other_name() {
   return 1
 }
 
+# Use an exclusive rename so an external installer cannot lose a new DLL.
+hwgl_shim_rename() {
+  "$np_support/appinfo" --rename-exclusive "$1" "$2" 2>> "$log"
+}
+
+# Check the actual file moved aside before deleting it.
+hwgl_shim_remove_copy() {
+  (
+    held_dir=$(mktemp -d "$1.bridgeplay-removing.XXXXXXXX") || exit 1
+    trap 'rmdir "$held_dir" 2>/dev/null || true' EXIT
+    held_dll="$held_dir/opengl32.dll"
+    hwgl_shim_rename "$1" "$held_dll" || exit 1
+    if hwgl_shim_copy "$held_dll" "$2"; then
+      rm -f "$held_dll" 2>> "$log"
+    else
+      if ! hwgl_shim_rename "$held_dll" "$1"; then
+        graphics_log "hwgl-shim: a concurrently replaced DLL is preserved at $held_dll"
+      fi
+      exit 1
+    fi
+  )
+}
+
 # Keep the record if the original cannot be restored yet.
 hwgl_shim_unstage() {
   if hwgl_shim_copy "$1/opengl32.dll" "$2"; then
-    rm -f "$1/opengl32.dll" 2>> "$log" || return 1
+    hwgl_shim_remove_copy "$1/opengl32.dll" "$2" || return 1
     graphics_log "hwgl-shim: removed opengl32.dll from $1"
   fi
   [ -e "$1/opengl32.dll.bridgeplay-orig" ] || [ -L "$1/opengl32.dll.bridgeplay-orig" ] || return 0
@@ -1889,7 +1912,7 @@ hwgl_shim_unstage() {
     graphics_log "hwgl-shim: $1 has a new opengl32.dll, opengl32.dll.bridgeplay-orig left alone"
     return 1
   fi
-  mv "$1/opengl32.dll.bridgeplay-orig" "$1/opengl32.dll" 2>> "$log" || return 1
+  hwgl_shim_rename "$1/opengl32.dll.bridgeplay-orig" "$1/opengl32.dll" || return 1
   graphics_log "hwgl-shim: put the opengl32.dll in $1 back"
 }
 
@@ -1950,14 +1973,19 @@ hwgl_shim_prepare() {
     return 1
   fi
   move_original=0
+  replace_shim=0
   if hwgl_shim_copy "$target" "$record"; then
     cmp -s "$hwgl_src" "$target" && return 0
+    replace_shim=1
   elif [ -e "$target" ] || [ -L "$target" ]; then
     if [ -e "$saved" ] || [ -L "$saved" ]; then
       graphics_log "hwgl-shim: $dir has its own opengl32.dll and an opengl32.dll.bridgeplay-orig, both left alone"
       return 1
     fi
-    cmp -s "$hwgl_src" "$target" && return 1
+    if [ ! -L "$target" ]; then
+      [ -f "$target" ] || return 1
+      cmp -s "$hwgl_src" "$target" && return 1
+    fi
     move_original=1
   fi
   if [ "$in_use" = 1 ]; then
@@ -1967,7 +1995,8 @@ hwgl_shim_prepare() {
   [ ! -e "$record" ] || [ -f "$record" ] || return 1
   hwgl_sum=$(/usr/bin/shasum -a 256 < "$hwgl_src") || return 1
   record_tmp=$(mktemp "$record.XXXXXXXX") || return 1
-  trap 'rm -f "$record_tmp"' EXIT
+  shim_tmp=
+  trap 'rm -f "$record_tmp"; [ -z "$shim_tmp" ] || rm -f "$shim_tmp"' EXIT
   # Record recovery information before moving the original or staging the replacement.
   if ! { { printf '%s\n' "$rel" && { [ ! -f "$record" ] || sed 1d "$record"; } \
         && printf '%s\n' "$hwgl_sum"; } > "$record_tmp" && chmod a+r "$record_tmp" \
@@ -1975,16 +2004,21 @@ hwgl_shim_prepare() {
     graphics_log "hwgl-shim: could not record the copy in $dir, left alone"
     return 1
   fi
-  if [ "$move_original" = 1 ] && ! mv "$target" "$saved" 2>> "$log"; then
+  shim_tmp=$(mktemp "$target.XXXXXXXX") || return 1
+  cp "$hwgl_src" "$shim_tmp" 2>> "$log" && chmod a+r "$shim_tmp" 2>> "$log" || return 1
+  if [ "$move_original" = 1 ] && ! hwgl_shim_rename "$target" "$saved"; then
     graphics_log "hwgl-shim: could not set aside the opengl32.dll in $dir, left alone"
     return 1
   fi
-  if ! stage_backend_file "$hwgl_src" "$target"; then
+  if [ "$replace_shim" = 1 ]; then
+    hwgl_shim_remove_copy "$target" "$record" || return 1
+  fi
+  if ! hwgl_shim_rename "$shim_tmp" "$target"; then
     graphics_log "hwgl-shim: could not stage opengl32.dll into $dir"
-    [ "$move_original" = 0 ] || mv "$saved" "$target" 2>> "$log" || true
+    [ "$move_original" = 0 ] || hwgl_shim_rename "$saved" "$target" || true
     return 1
   fi
-  chmod a+r "$target" 2>/dev/null || true
+  return 0
 }
 
 stage_hwgl_shim() {

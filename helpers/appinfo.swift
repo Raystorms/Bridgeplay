@@ -11,6 +11,13 @@ import CryptoKit
 import Foundation
 
 let args = CommandLine.arguments
+if args.count == 4, args[1] == "--rename-exclusive" {
+    if renamex_np(args[2], args[3], UInt32(RENAME_EXCL)) == 0 {
+        exit(0)
+    }
+    perror("rename")
+    exit(1)
+}
 let platforms = args.count == 3 && args[2] == "--platforms"
 guard args.count == 3, platforms || UInt32(args[2]) != nil else {
     fputs("usage: appinfo <appinfo.vdf|appinfo-directory> <appid>|--platforms\n", stderr)

@@ -240,9 +240,9 @@ hwglcachecheck:
 	@tmp=$$(mktemp -d); trap 'rm -rf "$$tmp"' EXIT; \
 	$(CC) -std=c11 -Wall -Wextra -pthread hwgl-shim/tests/cache.c -o "$$tmp/cache-test" && "$$tmp/cache-test"
 
-gamefixescheck:
+gamefixescheck: appinfo
 	@if [ ! -f dylib/tests/gamefixescheck.sh ]; then $(call SKIP,gamefixescheck,dylib/tests/gamefixescheck.sh); exit 0; fi; \
-	sh dylib/tests/gamefixescheck.sh dylib/feats/compat_run.sh
+	sh dylib/tests/gamefixescheck.sh dylib/feats/compat_run.sh "$(APPINFO)"
 
 modloadercheck:
 	@if [ ! -f dylib/tests/modloadercheck.sh ]; then $(call SKIP,modloadercheck,dylib/tests/modloadercheck.sh); exit 0; fi; \
