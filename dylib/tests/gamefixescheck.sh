@@ -1369,16 +1369,20 @@ rm "$case_dir/support/appinfo"
 ln -s "$hwgl_rename_tool" "$case_dir/support/real-appinfo"
 cat > "$case_dir/support/appinfo" <<'SH'
 #!/bin/sh
-case "$3" in
-  */opengl32.dll) printf 'new wrapper\n' > "$3" ;;
+case "$2" in
+  */opengl32.dll.????????) cp "$2" "$3" ;;
 esac
 exec "${0%/*}/real-appinfo" "$@"
 SH
 chmod +x "$case_dir/support/appinfo"
 user_conf 'HWGL_SHIM=1' 'HWGL_SHIM_DIR=Game RM/bin/Release'
 hwgl_launch waitforexitandrun "$case_dir/game/game.exe"
-is "a DLL published during staging survives and the original stays backed up" "new wrapper|original|no" \
-	"$(cat "$exe_dir/opengl32.dll")|$(cat "$exe_dir/opengl32.dll.bridgeplay-orig")|$(hwgl_overridden)"
+is "a byte-identical DLL published during staging survives, with the original backed up" "yes|original|no" \
+	"$(staged)|$(cat "$exe_dir/opengl32.dll.bridgeplay-orig")|$(hwgl_overridden)"
+user_conf 'HWGL_SHIM=0'
+hwgl_launch waitforexitandrun "$case_dir/game/game.exe"
+is "later cleanup preserves that DLL and the original backup" "yes|original" \
+	"$(staged)|$(cat "$exe_dir/opengl32.dll.bridgeplay-orig")"
 
 hwgl_case
 printf 'a wrapper of its own\n' > "$exe_dir/opengl32.dll"

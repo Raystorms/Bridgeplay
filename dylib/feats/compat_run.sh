@@ -1857,7 +1857,7 @@ stage_int2e_shim() {
 # Each staging record stores the relative directory and the SHA-256 of its staged copies.
 hwgl_shim_copy() {
   [ -f "$1" ] && [ ! -L "$1" ] && [ -f "$2" ] && [ ! -L "$2" ] || return 1
-  hwgl_sum_of=$(/usr/bin/shasum -a 256 < "$1") || return 1
+  hwgl_sum_of=$("$np_support/appinfo" --hash-regular "$1") || return 1
   grep -qxF "$hwgl_sum_of" "$2"
 }
 
@@ -1972,10 +1972,11 @@ hwgl_shim_prepare() {
     graphics_log "hwgl-shim: $dir has an untracked opengl32.dll.bridgeplay-orig, left alone"
     return 1
   fi
+  hwgl_sum=$(/usr/bin/shasum -a 256 < "$hwgl_src") || return 1
   move_original=0
   replace_shim=0
   if hwgl_shim_copy "$target" "$record"; then
-    cmp -s "$hwgl_src" "$target" && return 0
+    [ "$hwgl_sum_of" != "$hwgl_sum" ] || return 0
     replace_shim=1
   elif [ -e "$target" ] || [ -L "$target" ]; then
     if [ -e "$saved" ] || [ -L "$saved" ]; then
@@ -1984,7 +1985,8 @@ hwgl_shim_prepare() {
     fi
     if [ ! -L "$target" ]; then
       [ -f "$target" ] || return 1
-      cmp -s "$hwgl_src" "$target" && return 1
+      target_sum=$("$np_support/appinfo" --hash-regular "$target") || return 1
+      [ "$target_sum" != "$hwgl_sum" ] || return 1
     fi
     move_original=1
   fi
@@ -1993,17 +1995,18 @@ hwgl_shim_prepare() {
     return 1
   fi
   [ ! -e "$record" ] || [ -f "$record" ] || return 1
-  hwgl_sum=$(/usr/bin/shasum -a 256 < "$hwgl_src") || return 1
   record_tmp=$(mktemp "$record.XXXXXXXX") || return 1
   shim_tmp=
-  trap 'rm -f "$record_tmp"; [ -z "$shim_tmp" ] || rm -f "$shim_tmp"' EXIT
-  # Record recovery information before moving the original or staging the replacement.
-  if ! { { printf '%s\n' "$rel" && { [ ! -f "$record" ] || sed 1d "$record"; } \
-        && printf '%s\n' "$hwgl_sum"; } > "$record_tmp" && chmod a+r "$record_tmp" \
+  pending_record=
+  trap 'rm -f "$record_tmp"; [ -z "$shim_tmp" ] || rm -f "$shim_tmp"; [ -z "$pending_record" ] || rm -f "$pending_record"' EXIT
+  # Track the backup before moving it. Claim the shim's hash only after publication.
+  if [ ! -f "$record" ] && ! { printf '%s\n' "$rel" > "$record_tmp" && chmod a+r "$record_tmp" \
       && mv -f "$record_tmp" "$record"; } 2>> "$log"; then
     graphics_log "hwgl-shim: could not record the copy in $dir, left alone"
     return 1
   fi
+  pending_record=$(mktemp "$record.XXXXXXXX") || return 1
+  printf '%s\n' "$rel" "$hwgl_sum" > "$pending_record" && chmod a+r "$pending_record" || return 1
   shim_tmp=$(mktemp "$target.XXXXXXXX") || return 1
   cp "$hwgl_src" "$shim_tmp" 2>> "$log" && chmod a+r "$shim_tmp" 2>> "$log" || return 1
   if [ "$move_original" = 1 ] && ! hwgl_shim_rename "$target" "$saved"; then
@@ -2012,13 +2015,18 @@ hwgl_shim_prepare() {
   fi
   if [ "$replace_shim" = 1 ]; then
     hwgl_shim_remove_copy "$target" "$record" || return 1
+    printf '%s\n' "$rel" > "$record_tmp" && chmod a+r "$record_tmp" \
+      && mv -f "$record_tmp" "$record" 2>> "$log" || return 1
   fi
   if ! hwgl_shim_rename "$shim_tmp" "$target"; then
     graphics_log "hwgl-shim: could not stage opengl32.dll into $dir"
     [ "$move_original" = 0 ] || hwgl_shim_rename "$saved" "$target" || true
     return 1
   fi
-  return 0
+  if ! mv -f "$pending_record" "$record" 2>> "$log"; then
+    graphics_log "hwgl-shim: could not record the staged DLL in $dir"
+    return 1
+  fi
 }
 
 stage_hwgl_shim() {

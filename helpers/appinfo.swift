@@ -10,13 +10,57 @@
 import CryptoKit
 import Foundation
 
+// Some filesystems (including exFAT) lack exclusive rename. Reserve the destination
+// with O_EXCL before copying, and keep the source until the copy is complete.
+func copyAndRemoveExclusive(_ source: String, _ destination: String) -> Bool {
+    let input = open(source, O_RDONLY | O_NOFOLLOW | O_NONBLOCK)
+    guard input >= 0 else { return false }
+    defer { close(input) }
+    var info = stat()
+    guard fstat(input, &info) == 0, info.st_mode & S_IFMT == S_IFREG else { return false }
+    let output = open(destination, O_WRONLY | O_CREAT | O_EXCL, mode_t(info.st_mode & 0o777))
+    guard output >= 0 else { return false }
+    defer { close(output) }
+
+    let copied = fcopyfile(input, output, nil, copyfile_flags_t(COPYFILE_DATA)) == 0 &&
+        fchmod(output, mode_t(info.st_mode & 0o777)) == 0 && fsync(output) == 0
+    var current = stat()
+    var outputInfo = stat()
+    if fstat(output, &outputInfo) == 0, lstat(destination, &current) == 0,
+       current.st_dev == outputInfo.st_dev, current.st_ino == outputInfo.st_ino {
+        if copied, lstat(source, &current) == 0, current.st_dev == info.st_dev, current.st_ino == info.st_ino {
+            return unlink(source) == 0
+        }
+        unlink(destination)
+    }
+    return false
+}
+
 let args = CommandLine.arguments
 if args.count == 4, args[1] == "--rename-exclusive" {
-    if renamex_np(args[2], args[3], UInt32(RENAME_EXCL)) == 0 {
+    if renamex_np(args[2], args[3], UInt32(RENAME_EXCL)) == 0 ||
+        (errno == ENOTSUP && copyAndRemoveExclusive(args[2], args[3])) {
         exit(0)
     }
     perror("rename")
     exit(1)
+}
+if args.count == 3, args[1] == "--hash-regular" {
+    let fd = open(args[2], O_RDONLY | O_NOFOLLOW | O_NONBLOCK)
+    guard fd >= 0 else { exit(1) }
+    let file = FileHandle(fileDescriptor: fd, closeOnDealloc: true)
+    var info = stat()
+    guard fstat(fd, &info) == 0, info.st_mode & S_IFMT == S_IFREG else { exit(1) }
+    do {
+        var hash = SHA256()
+        while let bytes = try file.read(upToCount: 64 * 1024), !bytes.isEmpty {
+            hash.update(data: bytes)
+        }
+        print(hash.finalize().map { String(format: "%02x", $0) }.joined() + "  -")
+        exit(0)
+    } catch {
+        exit(1)
+    }
 }
 let platforms = args.count == 3 && args[2] == "--platforms"
 guard args.count == 3, platforms || UInt32(args[2]) != nil else {
