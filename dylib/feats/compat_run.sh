@@ -2000,7 +2000,7 @@ hwgl_shim_prepare() {
   pending_record=
   trap 'rm -f "$record_tmp"; [ -z "$shim_tmp" ] || rm -f "$shim_tmp"; [ -z "$pending_record" ] || rm -f "$pending_record"' EXIT
   # Track the backup before moving it. Claim the shim's hash only after publication.
-  if [ ! -f "$record" ] && ! { printf '%s\n' "$rel" > "$record_tmp" && chmod a+r "$record_tmp" \
+  if { [ ! -f "$record" ] || [ "$replace_shim" = 0 ]; } && ! { printf '%s\n' "$rel" > "$record_tmp" && chmod a+r "$record_tmp" \
       && mv -f "$record_tmp" "$record"; } 2>> "$log"; then
     graphics_log "hwgl-shim: could not record the copy in $dir, left alone"
     return 1

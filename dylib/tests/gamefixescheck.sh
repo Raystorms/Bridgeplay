@@ -1363,18 +1363,22 @@ hwgl_launch waitforexitandrun "$case_dir/game/game.exe"
 is "a FIFO is left alone without enabling the override" "yes|no" \
 	"$([ -p "$exe_dir/opengl32.dll" ] && echo yes)|$(hwgl_overridden)"
 
-hwgl_case
-printf 'original\n' > "$exe_dir/opengl32.dll"
-rm "$case_dir/support/appinfo"
-ln -s "$hwgl_rename_tool" "$case_dir/support/real-appinfo"
-cat > "$case_dir/support/appinfo" <<'SH'
+hwgl_inject_publication() {
+	rm "$case_dir/support/appinfo"
+	ln -s "$hwgl_rename_tool" "$case_dir/support/real-appinfo"
+	cat > "$case_dir/support/appinfo" <<'SH'
 #!/bin/sh
 case "$2" in
   */opengl32.dll.????????) cp "$2" "$3" ;;
 esac
 exec "${0%/*}/real-appinfo" "$@"
 SH
-chmod +x "$case_dir/support/appinfo"
+	chmod +x "$case_dir/support/appinfo"
+}
+
+hwgl_case
+printf 'original\n' > "$exe_dir/opengl32.dll"
+hwgl_inject_publication
 user_conf 'HWGL_SHIM=1' 'HWGL_SHIM_DIR=Game RM/bin/Release'
 hwgl_launch waitforexitandrun "$case_dir/game/game.exe"
 is "a byte-identical DLL published during staging survives, with the original backed up" "yes|original|no" \
@@ -1383,6 +1387,16 @@ user_conf 'HWGL_SHIM=0'
 hwgl_launch waitforexitandrun "$case_dir/game/game.exe"
 is "later cleanup preserves that DLL and the original backup" "yes|original" \
 	"$(staged)|$(cat "$exe_dir/opengl32.dll.bridgeplay-orig")"
+
+hwgl_case
+user_conf 'HWGL_SHIM=1' 'HWGL_SHIM_DIR=Game RM/bin/Release'
+hwgl_launch waitforexitandrun "$case_dir/game/game.exe"
+rm "$exe_dir/opengl32.dll"
+hwgl_inject_publication
+hwgl_launch waitforexitandrun "$case_dir/game/game.exe"
+user_conf 'HWGL_SHIM=0'
+hwgl_launch waitforexitandrun "$case_dir/game/game.exe"
+is "cleanup preserves an independently published DLL even with an older record" "yes" "$(staged)"
 
 hwgl_case
 printf 'a wrapper of its own\n' > "$exe_dir/opengl32.dll"
